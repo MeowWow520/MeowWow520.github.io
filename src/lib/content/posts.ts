@@ -2,7 +2,7 @@
  * Post-related utility functions
  */
 
-import { type CollectionEntry, getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import summaries from '@assets/summaries.json';
 import { siteConfig } from '@lib/config/site';
 import type { FeaturedSeriesItem } from '@lib/config/types';
@@ -13,7 +13,10 @@ import { defaultLocale } from '@/i18n/config';
 import { extractTextFromMarkdown } from '../sanitize';
 import { memoize } from './cache';
 import { buildCategoryPath } from './category-path';
-import { filterPostsByLocale, getPostSlug } from './locale';
+import { getPostSlug } from './locale';
+import { getSortedPosts } from './versions';
+
+export { getSortedPosts };
 
 /** WeakMap-based cache for reading-time results — auto-GC when post objects are collected */
 const readingTimeCache = new WeakMap<CollectionEntry<'blog'>, { words: number; text: string; minutes: number }>();
@@ -88,39 +91,6 @@ export function getPostDescriptionWithSummary(post: BlogPost, locale: string = d
     return t(locale, 'encrypted.post.description');
   }
   return getPostSummary(getPostSlug(post)) || extractTextFromMarkdown(post.body ?? '', maxLength);
-}
-
-/**
- * Get all posts sorted by date (newest first)
- * In production, draft posts are filtered out
- * @param locale Optional locale filter — undefined returns all, 'zh' returns default only, 'en' returns en + fallback
- */
-export async function getSortedPosts(locale?: string): Promise<CollectionEntry<'blog'>[]> {
-  return memoize('sortedPosts', locale ?? '__all__', async () => {
-    const posts = await getCollection('blog', ({ data }) => {
-      // 在生产环境中，过滤掉草稿
-      return import.meta.env.PROD ? data.draft !== true : true;
-    });
-
-    // 使用浅拷贝避免原地修改 Astro 内部缓存的数组
-    const sortedPosts = posts.toSorted((a: BlogPost, b: BlogPost) => {
-      return b.data.date.getTime() - a.data.date.getTime();
-    });
-
-    return filterPostsByLocale(sortedPosts, locale);
-  });
-}
-
-/**
- * Get a single post by its collection ID.
- * Builds an id→post Map once (per locale), then lookups are O(1).
- */
-export async function getPostById(id: string, locale?: string): Promise<CollectionEntry<'blog'> | undefined> {
-  const map = await memoize('postByIdMap', locale ?? '__all__', async () => {
-    const posts = await getSortedPosts(locale);
-    return new Map(posts.map((p) => [p.id, p]));
-  });
-  return map.get(id);
 }
 
 /**

@@ -22,7 +22,9 @@ interface Props {
 
 const { type = HomeSiderType.HOME, className, isDrawer = false, post } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const defaultSegmentType = type === HomeSiderType.POST ? HomeSiderSegmentType.DIRECTORY : HomeSiderSegmentType.INFO;
+const headings = post?.rendered?.metadata?.headings;
+const hasToc = type === HomeSiderType.POST && post?.data.catalog !== false && Array.isArray(headings) && headings.length > 0;
+const defaultSegmentType = hasToc ? HomeSiderSegmentType.DIRECTORY : HomeSiderSegmentType.INFO;
 
 // 获取系列文章（转换为轻量级引用）
 const seriesPosts = post && type === HomeSiderType.POST ? toPostRefs(await getSeriesPosts(post, locale)) : [];

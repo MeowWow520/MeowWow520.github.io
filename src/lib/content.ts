@@ -26,6 +26,10 @@ export {
 // =============================================================================
 export { getPostLocale, getPostSlug } from './content/locale';
 // =============================================================================
+// Article versions
+// =============================================================================
+export { getArticleLanguageLinks } from './content/post-versions';
+// =============================================================================
 // Post Utilities
 // =============================================================================
 export {
@@ -38,7 +42,6 @@ export {
   getHomePagePosts,
   getNonFeaturedPosts,
   getNonFeaturedPostsBySticky,
-  getPostById,
   getPostCount,
   getPostDescription,
   getPostDescriptionWithSummary,
@@ -54,13 +57,12 @@ export {
   getSeriesPosts,
   getSortedPosts,
 } from './content/posts';
-
 // =============================================================================
 // Tag Utilities
 // =============================================================================
 export { buildTagPath, getAllTags, normalizeTag, tagToSlug } from './content/tags';
-
 // =============================================================================
 // Types
 // =============================================================================
 export type { Category, CategoryListResult } from './content/types';
+export { getAllPostVersions, getPostById, getPostTranslations } from './content/versions';

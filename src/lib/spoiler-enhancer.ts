@@ -118,6 +118,13 @@ export function __createSpoilerEnhancer(dependencies: SpoilerEnhancerDependencie
       control.focus({ preventScroll: true });
     }
 
+    // The shadow control hides inherited text color, but nested code and links
+    // have their own colors. Mirror the reveal state for the light DOM styles.
+    const state = control.getAttribute('class');
+    if (state === 'revealing' || state === 'revealed') {
+      spoiler.dataset.spoilerOpen = 'true';
+    }
+
     // spoilerjs currently ships an English-only accessible name. Keep using its
     // native interaction while supplying the locale owned by the surrounding
     // article or Moments card.
@@ -256,7 +263,7 @@ function replaceSpoiler(spoiler: HTMLElement, isStatic: boolean) {
 
   // Disconnecting spoilerjs releases its body canvases, RAF and window listeners.
   // Preserve the actual content nodes so links and other enhancements survive.
-  if (isStatic && spoiler.matches(':defined') && !spoiler.shadowRoot?.childElementCount) {
+  if (isStatic && spoiler.matches('spoiler-span:defined') && !spoiler.shadowRoot?.childElementCount) {
     // spoilerjs 0.2.0 can run its queued first componentDidLoad after disconnection,
     // reattaching listeners. Its custom-elements build has no componentOnReady;
     // Stencil marks the host hydrated in the same task, before that lifecycle call.
@@ -277,7 +284,13 @@ function replaceSpoiler(spoiler: HTMLElement, isStatic: boolean) {
 
 function syncSpoilerMotion(root: ParentNode) {
   const replacements: ReturnType<typeof replaceSpoiler>[] = [];
-  if (isMotionDisabled() || document.hidden) {
+  // Normalize old Shoka blur spans before applying the theme's motion preference.
+  const staticOnly = isMotionDisabled() || document.hidden;
+  for (const spoiler of root.querySelectorAll<HTMLElement>('.spoiler.blur')) {
+    spoiler.classList.remove('spoiler', 'blur');
+    replacements.push(replaceSpoiler(spoiler, staticOnly));
+  }
+  if (staticOnly) {
     for (const spoiler of root.querySelectorAll<HTMLElement>('spoiler-span')) {
       replacements.push(replaceSpoiler(spoiler, true));
     }

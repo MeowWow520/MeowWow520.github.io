@@ -381,9 +381,9 @@ export default defineConfig({
     i18n: {
       defaultLocale: i18nDefaultLocale,
       locales: i18nLocales,
-      routing: {
-        prefixDefaultLocale: false,
-      },
+      // Root pages and [lang] mirrors already own locale prefixes. Automatic routing
+      // rejects a default-locale segment even at the end of a translation URL.
+      routing: 'manual',
     },
   }),
   prefetch: {

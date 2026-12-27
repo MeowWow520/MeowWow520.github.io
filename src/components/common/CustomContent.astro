@@ -42,8 +42,15 @@ const spoilerRevealLabel = t(getLocaleFromUrl(Astro.url.pathname), 'content.reve
 <script>
   import { getScrollBehavior } from '@lib/motion-level';
   import { enhanceImages } from '@lib/image-enhancer';
+  import { observeInlineDemos } from '@lib/inline-demos';
   import { enhanceLinkPreviews } from '@lib/link-preview-enhancer';
   import { enhanceSpoilers } from '@lib/spoiler-enhancer';
+
+  let stopDemos: (() => void) | undefined;
+  document.addEventListener('astro:before-swap', () => {
+    stopDemos?.();
+    stopDemos = undefined;
+  });
 
   // Content enhancement script - handles non-React enhancements
   function enhanceContent() {
@@ -102,6 +109,9 @@ const spoilerRevealLabel = t(getLocaleFromUrl(Astro.url.pathname), 'content.reve
       });
     }
 
+    stopDemos?.();
+    stopDemos = observeInlineDemos(contentContainer);
+
     // Enhance images with loading states
     enhanceImages(contentContainer);
 
@@ -129,12 +139,6 @@ const spoilerRevealLabel = t(getLocaleFromUrl(Astro.url.pathname), 'content.reve
           panel.classList.toggle('active', panel.dataset.tabIndex === tabIndex);
         });
       });
-    });
-
-    // Blur spoiler click-to-reveal (default spoilers handled by spoilerjs)
-    const blurSpoilers = contentContainer.querySelectorAll<HTMLElement>('.spoiler.blur');
-    blurSpoilers.forEach((spoiler) => {
-      spoiler.addEventListener('click', () => spoiler.classList.toggle('revealed'));
     });
 
     // Mark as enhanced

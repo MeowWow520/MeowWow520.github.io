@@ -50,5 +50,6 @@ export function isLocaleSupported(code: string): boolean {
  * @returns The label if found, otherwise the code itself
  */
 export function getLocaleLabel(code: string): string {
-  return localeEntries.find((l) => l.code === code)?.label ?? code;
+  // An article can have a translation even when that UI locale is disabled.
+  return allEntries.find((l) => l.code === code)?.label ?? code;
 }

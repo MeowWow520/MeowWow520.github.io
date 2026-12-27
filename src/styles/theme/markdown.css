@@ -378,6 +378,11 @@
 
   /* ========== 代码块 Mac 窗口样式 ========== */
 
+  /* Plain HTML blocks have no Shiki foreground to override Typography's light-on-dark default. */
+  pre:not(.astro-code) {
+    color: hsl(var(--foreground));
+  }
+
   /* 代码块容器 - 覆盖 Typography 默认样式 */
   pre {
     position: relative;

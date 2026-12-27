@@ -81,7 +81,7 @@ spoiler-span:not(:defined),
 }
 
 /* Nested links and code can set their own colors, backgrounds or text shadows. */
-spoiler-span:not(:defined):not([data-fallback-revealed="true"]) *,
+spoiler-span:not([data-spoiler-open]):not([data-fallback-revealed="true"]) *,
 [data-static-spoiler]:not([data-fallback-revealed="true"]) * {
   /* biome-ignore lint/complexity/noImportantStyles: Descendant inline visibility must not expose unrevealed content. */
   visibility: hidden !important;

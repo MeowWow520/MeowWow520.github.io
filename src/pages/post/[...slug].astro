@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import CustomContent from '@components/common/CustomContent.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
+import ArticleLanguageSwitcher from '@components/post/ArticleLanguageSwitcher.astro';
 import ColophonBanner from '@components/post/colophon/ColophonBanner.astro';
 import ColophonSeal from '@components/post/colophon/ColophonSeal.astro';
 import PostPagination from '@components/post/PostPagination.astro';
@@ -17,12 +18,14 @@ import { isOpenInEditorAvailable } from '@lib/config/post-actions';
 import { editorConfig, postActionsConfig } from '@lib/config/site';
 import {
   buildCategoryPath,
+  getArticleLanguageLinks,
   getCategoryArr,
   getPostById,
   getPostDescription,
   getPostLocale,
   getPostSlug,
   getPostSummary,
+  getPostTranslations,
   translateCategoryName,
 } from '@lib/content';
 import { colophonItemsAt } from '@lib/content/colophon';
@@ -36,7 +39,7 @@ import { getOgImageUrl } from '@lib/seo/og-image';
 import { Icon } from 'astro-icon/components';
 import { Comment } from '@/components/comment';
 import PostMarkdownActions from '@/components/post/PostMarkdownActions';
-import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
+import { getHtmlLang, localizedPath, t } from '@/i18n';
 import { extractTextFromMarkdown } from '@/lib/sanitize';
 import { postRoute } from '../_shared/routes';
 
@@ -48,21 +51,21 @@ interface Props {
 }
 
 const { postId, locale } = Astro.props;
-// Look up by locale first (may find a translated version); fall back to defaultLocale
-// which is guaranteed to exist since getStaticPaths enumerates from defaultLocale posts.
-const post =
-  (await getPostById(postId, locale)) ?? (locale !== defaultLocale ? await getPostById(postId, defaultLocale) : undefined);
+const post = await getPostById(postId);
 if (!post) throw new Error(`Post not found: ${postId}`);
 const normalizedPostFilePath = post.filePath?.replaceAll('\\', '/');
 const contentRoot = 'src/content/blog/';
 const postRelativePath = normalizedPostFilePath?.startsWith(contentRoot)
   ? normalizedPostFilePath.slice(contentRoot.length)
   : undefined;
-const isFallback = getPostLocale(post) !== locale;
-// For fallback pages (showing default-locale content under /en/), canonical should point to the original
-const canonicalUrl = isFallback
-  ? new URL(localizedPath(`/post/${encodeSlug(getPostSlug(post))}`, defaultLocale), Astro.site).href
-  : undefined;
+const postSlug = getPostSlug(post);
+const articleLang = getHtmlLang(getPostLocale(post));
+const versions = await getPostTranslations(postSlug);
+const current = versions.find((version) => version.post.id === postId);
+if (!current) throw new Error(`Missing post version: ${postId}`);
+const alternatives = getArticleLanguageLinks(versions, current);
+const canonicalFor = (route: string) => new URL(`/post/${encodeSlug(route)}/`, Astro.site).href;
+const canonicalUrl = canonicalFor(current.route);
 const { Content } = await render(post);
 const adjacent = await getAdjacentSeriesPosts(post, locale);
 const prevPost = adjacent.prevPost ? toPostRef(adjacent.prevPost) : null;
@@ -95,7 +98,8 @@ const jsonLd = {
   datePublished: formatForSeo(date),
   ...(post.data.updated && { dateModified: formatForSeo(post.data.updated) }),
   ...(ogImage && { image: ogImage }),
-  mainEntityOfPage: Astro.url.href,
+  mainEntityOfPage: canonicalUrl,
+  inLanguage: articleLang,
 };
 
 const categoryArr = getCategoryArr(categories?.[0]);
@@ -144,11 +148,10 @@ const breadcrumbJsonLd = {
 };
 
 // 确定显示的摘要内容和来源类型
-const postSlug = getPostSlug(post);
 const colophonItems = getPostColophon(post, locale);
 const bannerMarks = colophonItemsAt(colophonItems, 'banner');
 const sealMarks = colophonItemsAt(colophonItems, 'seal');
-const postSourcePath = getPostSourcePath(localizedPath(`/post/${encodeSlug(postSlug)}`, locale));
+const postSourcePath = getPostSourcePath(localizedPath(`/post/${encodeSlug(current.route)}`, locale));
 const postEditorHref = isOpenInEditorAvailable(postActionsConfig, editorConfig.enabled, import.meta.env.DEV)
   ? `${localizedPath('/editor/')}?from=${encodeURIComponent(postSourcePath)}`
   : undefined;
@@ -170,7 +173,7 @@ if (post.data.description) {
   summarySource = 'description';
 } else {
   // 尝试获取 AI 摘要
-  const aiSummary = getPostSummary(postSlug);
+  const aiSummary = getPostSummary(current.route);
   if (aiSummary) {
     summaryText = aiSummary;
     summarySource = 'ai';
@@ -189,8 +192,15 @@ if (post.data.description) {
   siderType={HomeSiderType.POST}
   post={post}
   canonical={canonicalUrl}
+  includeLocaleAlternates={false}
   keywords={keywords}
 >
+  <Fragment slot="head">
+    {versions.map(({ language, route }) => (
+      <link rel="alternate" hreflang={getHtmlLang(language)} href={canonicalFor(route)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={canonicalFor(postSlug)} />
+  </Fragment>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
   {hasMath && <link slot="head" rel="stylesheet" href="/katex/katex.min.css" />}
@@ -232,7 +242,7 @@ if (post.data.description) {
               client:idle
               locale={locale}
               sourcePath={postSourcePath}
-              filename={getPostSourceFilename(postSlug)}
+              filename={getPostSourceFilename(current.isPrimary ? postSlug : `${postSlug}-${current.language}`)}
               copy={postActionsConfig.copyMarkdown}
               download={postActionsConfig.downloadMarkdown}
               editorHref={postEditorHref}
@@ -241,19 +251,19 @@ if (post.data.description) {
           )
         }
       </nav>
-      {isFallback && (
-        <div class="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
-          <Icon name="ri:translate-2" class="h-4 w-4 shrink-0" />
-          <span>{t(locale, 'post.fallbackNotice', { lang: getLocaleLabel(locale) })}</span>
-        </div>
-      )}
+      <ArticleLanguageSwitcher locale={locale} articleLanguage={current.language} alternatives={alternatives} />
       {bannerMarks.length > 0 && <ColophonBanner items={bannerMarks} />}
       {
         !post.data.password && summaryText && summarySource && (
           <SummaryPanel client:visible summary={summaryText} source={summarySource} className="mt-2" locale={locale} />
         )
       }
-      <article class="prose dark:prose-invert" data-pagefind-body>
+      <article
+        class="prose dark:prose-invert"
+        lang={articleLang}
+        data-pagefind-body={current.isPrimary ? '' : undefined}
+        data-pagefind-ignore={current.isPrimary ? undefined : 'all'}
+      >
         <CustomContent Content={Content} />
       </article>
       {sealMarks.length > 0 && <ColophonSeal items={sealMarks} date={post.data.date} locale={locale} />}

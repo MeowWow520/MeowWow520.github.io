@@ -5,6 +5,7 @@ import { parseDateInSiteTimezone, reinterpretUtcAsTimezone } from '@lib/date';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import type { BlogSchema, BlogSchemaInput } from 'types/blog';
+import { allKnownLocales } from '@/i18n/config';
 
 /**
  * Custom date schema that parses date strings in the site's configured timezone.
@@ -42,12 +43,16 @@ const colophonEntrySchema = z.union([
   }),
 ]);
 
+const articleLanguage = z.enum([...allKnownLocales]);
+
 const blogCollection = defineCollection({
   loader: glob({ pattern: BLOG_CONTENT_GLOB_PATTERN, base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
     link: z.string().optional(),
+    language: articleLanguage.optional(),
+    primaryLanguage: articleLanguage.optional(),
     date: dateInSiteTimezone,
     updated: dateInSiteTimezone.optional(),
     cover: z.string().optional(),

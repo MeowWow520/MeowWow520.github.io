@@ -1,8 +1,7 @@
 /**
  * Content locale utilities
  *
- * Detects locale from content collection IDs and provides
- * locale-aware filtering with fallback support.
+ * Detects locale from content collection IDs and resolves work slugs.
  */
 
 import type { BlogPost } from 'types/blog';
@@ -23,7 +22,7 @@ export interface SlugLocaleInfo {
  * translations live under `<locale>/` (ID = "en/tools/getting-started").
  *
  * Uses `allKnownLocales` (including disabled locales) to detect directory prefixes,
- * so posts in disabled locale directories are correctly excluded by filterPostsByLocale.
+ * so disabling a UI locale does not change article identities.
  *
  * @example
  * getSlugLocaleInfo('tools/getting-started')     // { locale: 'zh', localeFreeSlug: 'tools/getting-started' }
@@ -38,7 +37,7 @@ export function getSlugLocaleInfo(slug: string): SlugLocaleInfo {
 
   const firstSegment = slug.slice(0, firstSlash);
 
-  if (firstSegment !== defaultLocale && allKnownLocales.has(firstSegment)) {
+  if (allKnownLocales.has(firstSegment)) {
     return {
       locale: firstSegment,
       localeFreeSlug: slug.slice(firstSlash + 1),
@@ -52,7 +51,7 @@ export function getSlugLocaleInfo(slug: string): SlugLocaleInfo {
  * Get the locale of a blog post.
  */
 export function getPostLocale(post: BlogPost): string {
-  return getSlugLocaleInfo(post.id).locale;
+  return post.data.language ?? getSlugLocaleInfo(post.id).locale;
 }
 
 /**
@@ -62,46 +61,4 @@ export function getPostLocale(post: BlogPost): string {
  */
 export function getPostSlug(post: BlogPost): string {
   return post.data.link ?? transliterateSlug(getSlugLocaleInfo(post.id).localeFreeSlug);
-}
-
-/**
- * Filter posts by locale with fallback support.
- *
- * - `locale = undefined` → return all posts (backward-compatible)
- * - `locale = defaultLocale` → only default-locale posts
- * - `locale = 'en'` (non-default) → en translations + default-locale posts
- *   that have no en translation (fallback)
- */
-export function filterPostsByLocale(posts: BlogPost[], locale?: string): BlogPost[] {
-  if (locale === undefined) return posts;
-
-  if (locale === defaultLocale) {
-    // Only return posts whose locale is the default
-    return posts.filter((post) => getPostLocale(post) === defaultLocale);
-  }
-
-  // Non-default locale: collect translations and fallback for untranslated
-  const translatedSlugs = new Set<string>();
-  const translated: BlogPost[] = [];
-  const defaultPosts: BlogPost[] = [];
-
-  for (const post of posts) {
-    const postLocale = getPostLocale(post);
-    if (postLocale === locale) {
-      translated.push(post);
-      translatedSlugs.add(getPostSlug(post));
-    } else if (postLocale === defaultLocale) {
-      defaultPosts.push(post);
-    }
-    // Posts in other non-default locales are excluded
-  }
-
-  // Add default-locale posts that have no translation as fallback
-  const fallback = defaultPosts.filter((post) => !translatedSlugs.has(getPostSlug(post)));
-
-  // Merge and re-sort by date (newest first) to maintain consistent ordering
-  const merged = [...translated, ...fallback];
-  merged.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-  return merged;
 }

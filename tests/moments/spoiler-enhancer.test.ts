@@ -206,6 +206,13 @@ test('upgrades revealed fallback state, localizes the shadow control, and enhanc
   assert.equal(appended.dataset.definedEnhancementReady, 'true');
   assert.equal(appendedControl.getAttribute('aria-label'), '显示隐藏内容');
   assert.equal(appendedControl.clickCount, 0);
+  assert.equal(appended.dataset.spoilerOpen, undefined);
+
+  // Nested code must stay masked until the native control begins its reveal.
+  appendedControl.setAttribute('class', 'revealing');
+  appended.click();
+  frames.flush();
+  assert.equal(appended.dataset.spoilerOpen, 'true');
 });
 
 function deferredEnhancer(spoilers: FakeElement[], loadComponent: () => Promise<unknown>) {
