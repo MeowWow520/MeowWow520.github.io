@@ -1,0 +1,14 @@
+{
+  "name": "koharu-editor-og-runtime",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "linkpeek": "3.4.2",
+    "sanitize-html": "2.17.0",
+    "tsx": "4.21.0"
+  }
+}
