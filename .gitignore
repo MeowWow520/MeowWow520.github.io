@@ -16,8 +16,9 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
-.env*.local
+.env.*
+!.env.example
+!.env.*.example
 
 # vercel
 .vercel
@@ -42,3 +43,6 @@ backups/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Local writing guides and private notes
+/docs/local/
