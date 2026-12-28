@@ -16,7 +16,7 @@ interface PlayerPreviewProps {
   timeStore: PlaybackTimeStore;
   /** Line height in px — must match CSS `.audio-player-lrc p` height. @default 32 */
   lrcLineHeight?: number;
-  /** Container height in px — must match CSS `.audio-player-lrc` height. @default 128 */
+  /** Container height in px — must match CSS `.audio-player-lrc` height. @default 132 */
   lrcContainerHeight?: number;
   /** Keep the lyrics slot while fetching, so floating players don't shift their controls. */
   reserveLyrics?: boolean;
@@ -24,33 +24,29 @@ interface PlayerPreviewProps {
 
 /** Default line height and container height (match CSS values) */
 const DEFAULT_LRC_LINE_HEIGHT = 32;
-const DEFAULT_LRC_CONTAINER_HEIGHT = 128;
+const DEFAULT_LRC_CONTAINER_HEIGHT = 132;
 
 /** Resolve LRC: if it's a URL, fetch it; otherwise use as-is. */
 function useLrcText(lrcSource: string | undefined): string {
-  const [text, setText] = useState('');
+  const [loaded, setLoaded] = useState({ url: '', text: '' });
+  const source = lrcSource?.trim() ?? '';
+  const url = /^(https?:\/\/|\/(?!\/))/i.test(source) ? source : '';
 
   useEffect(() => {
-    if (!lrcSource) {
-      setText('');
-      return;
-    }
+    if (!url) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch(url, { signal, credentials: 'omit' })
+      .then((response) => (response.ok ? response.text() : ''))
+      .catch(() => '')
+      .then((text) => {
+        if (!signal.aborted) setLoaded({ url, text });
+      });
+    return () => controller.abort();
+  }, [url]);
 
-    if (lrcSource.startsWith('http')) {
-      const controller = new AbortController();
-      fetch(lrcSource, { signal: controller.signal })
-        .then((r) => r.text())
-        .then(setText)
-        .catch((error: unknown) => {
-          if (!(error instanceof DOMException && error.name === 'AbortError')) setText('');
-        });
-      return () => controller.abort();
-    }
-
-    setText(lrcSource);
-  }, [lrcSource]);
-
-  return text;
+  if (!url) return source;
+  return loaded.url === url ? loaded.text : '';
 }
 
 export const PlayerPreview = memo(function PlayerPreview({

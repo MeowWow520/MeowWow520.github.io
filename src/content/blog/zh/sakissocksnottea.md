@@ -6,7 +6,7 @@ primaryLanguage: "zh"
 date: "2026-09-25T23:00:00+08:00"
 updated: "2026-10-09T11:42:02+08:00"
 description: "本文将会从恋物癖以及袜子的外在特征下手，讨论为什么单一个体丰川祥子的袜子并不能作为茶叶成为人类引用的饮品。"
-cover: "https://r2.meowwow520.moe/assets/_posts-image/sakissocksnottea/cover.jpg"
+cover: "https://r2.meowwow520.moe/posts/sakissocksnottea/cover.jpg"
 tags: ["Anime"]
 ---
 
@@ -36,13 +36,13 @@ tags: ["Anime"]
 
 <span style="color: #9ebbe7">丰川祥子</span>作为 Ave Mujica 的键盘手，且是《颂乐人偶》篇的主要角色之一，人气自然是不言而喻。<span style="color: #9ebbe7">丰川祥子</span>在剧中两次的不经意间的漏出，使得广大网友产生了以<span style="color: #9ebbe7">丰川祥子</span>足部及其周围环境为主的一系列幻想。其中“祥袜泡茶喝”占了相当一部分比例。在一些微生物学、生物化学和神经学的研究中，研究人员普遍认为，男生与女生有着不同的体味(Body Odor)。提到女生的体味，人们的印象是香香软软的。一方面是很多女性日化产品确实更强调香味，社会文化也长期把“女性 = 香”联系在一起；另一方面是注意力偏差：男生可能对异性或好感对象的气味更敏感、更记得住。但是美少女并非全身香香软软！身体的一部分，比如脚或腋下，由于长时间处于封闭空间，空气流通不畅；加上脚底本就是人体汗腺最密集的地方，又被鞋袜包裹，通风差、湿度高、温度也高。汗液蒸发不出去，就会被袜子吸收或留在皮肤表面。**袜子长时间穿在脚上会产生难闻气味**。其气味复杂的根本原因是丁酸(butyric acid)、二甲基二硫醚(dimethyl disulphide)、二甲基三硫醚(dimethyl trisulphide)、2-庚酮(2-heptanone)、2-壬酮(2-nonanone)、2-辛酮(2-octanone)这些化合物的存在。这些化合物具有强烈的刺激性和腐蚀性，或易燃。虽然这些化合物中有一些是香料，但是用量及其微弱(ps: 0.00003 mg/L)，泡在水中作为茶叶不仅不好喝，更有可能造成生命危险！！！
 
-<figure><img alt="笑口常开的丰川祥子" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/sakissocksnottea/c1-001.png"/><figcaption>笑口常开的丰川祥子</figcaption></figure>
+<figure><img alt="笑口常开的丰川祥子" loading="lazy" src="https://r2.meowwow520.moe/posts/sakissocksnottea/c1-001.png"/><figcaption>笑口常开的丰川祥子</figcaption></figure>
 
 ## Chapter 2: 足部真菌感染也有可能害了你
 
 人体的足部生长着一些并不能被直接观察到的真菌，比如红色毛癣菌或者白色念珠菌等。红色毛癣菌是足癣的主要成因之一，栖息在皮肤的死皮层中并消化角蛋白。甚至在极端环境下也能表现出一定的适应性，存在一定的生存或代谢切换能力。在《BanG Dream Ave Mujica》中，我们可以看到祥子的脚的形态，创可贴对祥脚的保护，可能间接地保护了这些真菌的生成空间，让它们在鞋子这样封闭的空间也有能力维持生命。尽管一般情况下感染风险极低，但仍可能会**造成胃肠道不适或者导致过敏反应**，导致恶心、呕吐、腹痛或腹泻等症状。白色念珠菌为伺机性感染的致病真菌，平时可以生长于人体的皮肤中而不造成负面影响，但当其过度生长时可能造成念珠菌症的感染。比如感染口部的鹅口疮、感染阴道的念珠菌性外阴阴道炎、感染食管的念珠菌性食管炎等，甚至可能造成全身的侵入性感染，侵犯多个器官，并造成念珠菌血症(Candidemia)。正如前文所述，误食白色念珠菌可能**造成鹅口疮**。<span style="color: #9ebbe7">丰川祥子</span>的袜子上极有可能附着着这些不可见的真菌，如果将这样的袜子当作茶叶，也有可能通过空气传播疾病和通过口腔进入人体的内环境之中。
 
-<figure><img alt="受伤的祥脚" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/sakissocksnottea/c2-001.avif"/><figcaption>受伤的祥脚</figcaption></figure>
+<figure><img alt="受伤的祥脚" loading="lazy" src="https://r2.meowwow520.moe/posts/sakissocksnottea/c2-001.avif"/><figcaption>受伤的祥脚</figcaption></figure>
 
 ## Chapter 3: 袜子并非主流茶叶
 

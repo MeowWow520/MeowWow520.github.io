@@ -2,33 +2,40 @@
 layout: ../layouts/PageLayout.astro
 title: "About"
 coverTitle: "关于我"
-date: 2025-01-03 01:01:33
-description: "关于我？"
+date: 2026-12-28 22:03:33
+description: "🌸 Yuri Anime 💻 Coding 🎵 Music — and a tiny Anon on my desktop."
 ---
 
-## 你好，这里是余弦
+## Hey, I’m MeowWow520 👋
 
-[![github badge](https://img.shields.io/badge/dynamic/json?color=blue&label=Github&query=%24.data.totalSubs&url=https%3A%2F%2Fapi.spencerwoo.com%2Fsubstats%2F%3Fsource%3Dgithub%26queryKey%3Dyusixian)](https://github.com/yusixian)
+🌸 Yuri Anime　💻 Coding　🎵 Music
 
-cosine = 余弦 = cos
+That was supposed to be my entire bio. Then I remembered I have a blog. 👀
 
-愿热情永存，愿热爱不灭，愿生活无憾
+🌸 **When I see yuri** → 🤩
 
-> 我们 都只是无名之辈 \
-> 做你自己最喜欢的事 \
-> 像花一样 肆意绽放 \
-> 不去管 有没有人欣赏
+“Did you see the way she looked at her?” Yes. I rewound it three times. I have a lot to say about those two seconds.
 
-### 找到我
+Sometimes all I can say is “kawaii.” Sometimes you get [an entire essay about Botan Kamiina](/post/anime-botan-kamiina/en/). It really depends on when you ask.
 
-个人 Telegram 前端频道：日常碎碎念，偶尔掉落优质前端博文推荐、学习资源等
+🎸 **I’m very normal about BanG Dream!**
 
-https://t.me/cosine_front_end
+I love Anon and Taki. You can probably guess which one has pink hair just by looking at this blog.
 
-Gitbook 前端学习记录
+Anon with glasses? Kawaii.\
+Anon with cat ears? Kawaii.\
+Anon doing absolutely nothing? …yeah. ฅ&#94;•ﻌ•&#94;ฅ
 
-https://book.cosine.ren/
+🎵 **Just one more song**
 
-[![GitHub State](https://git-stats.cosine.ren/api?username=yusixian&theme=dark&show_icons=true&hide_border=true)](https://github.com/anuraghazra/github-readme-stats)
+It took me three years to finally buy MyGO!!!!!’s *迷跡波*. It takes me about three seconds to hit replay.
 
-[![GitHub Streak](https://github-readme-streak-stats-rust-tau.vercel.app?user=yusixian&theme=dark&date_format=%5BY%20%5DM%20&hide_border=true)](https://git.io/streak-stats)
+Sometimes I put on MyGO!!!!! to help me focus. Three songs later, I’m reading the lyrics, the code hasn’t changed, and somehow I’ve switched to Ave Mujica.
+
+💻 **“Wait, can I make that?”**
+
+That’s how most of my little projects start. I wanted a tiny Anon Chihaya to keep me company while I code, so now she lives on my desktop.
+
+She’s in charge of looking cute. I’m in charge of the bugs. 🐛
+
+Anyway, what are you listening to lately? I’ve got room for [one more song](/music/). 🎧

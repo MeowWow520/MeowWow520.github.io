@@ -6,7 +6,7 @@ primaryLanguage: "zh"
 date: "2026-04-15T19:00:00+08:00"
 updated: "2026-10-10T23:38:57+08:00"
 description: "本文通过分析意识个体上伊那牡丹在社会人际和交友处事上，如何通过自身行为习惯潜移默化地给自己塑造一个魅魔形象。并深入探讨在第三人物视角下，该个体如何感化外界人物并赢得别具一格的正向评价。"
-cover: "https://r2.meowwow520.moe/assets/_posts-image/Anime_BotanKamiina/cover.png"
+cover: "https://r2.meowwow520.moe/posts/anime-botan-kamiina/cover.png"
 tags: ["Anime", "整活"]
 ---
 
@@ -26,7 +26,7 @@ tags: ["Anime", "整活"]
 
 Highball 含有气泡，类似于可口可乐。其中含有的以二氧化碳为主的气泡，是使得<span style="color: #ff006e">上伊那</span>和<span style="color: #f9dbbd">伊吹</span>打嗝的原因之一。下面回到正题，在<span style="color: #ff006e">上伊那</span>喝下去之前，一种魔力的力场已经开始迷糊<span style="color: #f9dbbd">伊吹</span>了。在阅读完第二话我们知道，传奇败犬<span style="color: #5a189a">郡上奏</span>其实邀请过<span style="color: #f9dbbd">伊吹</span>一起去买酒。但是得到的回应却是不尽人意的<spoiler-span>（p.s. 不尽奏意</spoiler-span>。那种表情不难看出<span style="color: #f9dbbd">伊吹</span>内心深处的对聚众喝酒的抗拒。但为什么<span style="color: #ff006e">上伊那</span>这个陌生人偏偏能推到这个不倒翁？是因为她好看吗，因为她向自己比耶，因为她对自己喜欢的东西感兴趣？不！都不是！究其根本还是<span style="color: #ff006e">上伊那牡丹</span>是一个魅魔，其自身散发着令人无法抗拒的强大力场，这个力场犹如催眠一般迷乱了<span style="color: #f9dbbd">伊吹</span>的心智。
 
-<figure><img alt="郡上奏不语，只是一味地抽烟" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/Anime_BotanKamiina/Botan_Kamiina_P2.1.png"/><figcaption>郡上奏不语，只是一味地抽烟</figcaption></figure>
+<figure><img alt="郡上奏不语，只是一味地抽烟" loading="lazy" src="https://r2.meowwow520.moe/posts/anime-botan-kamiina/Botan_Kamiina_P2.1.png"/><figcaption>郡上奏不语，只是一味地抽烟</figcaption></figure>
 
 <span style="color: #ff006e">上伊那牡丹</span>为什么专门吃<span style="color: #f9dbbd">砺波伊吹</span>？世界上千千万万的女人，为什么偏偏要品<span style="color: #f9dbbd">砺波伊吹</span>这块肉呢？这要从<span style="color: #f9dbbd">伊吹</span>神奇的体质谈起。
 

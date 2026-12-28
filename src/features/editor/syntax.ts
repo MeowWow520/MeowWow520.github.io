@@ -127,16 +127,20 @@ export const syntaxEntries: SyntaxEntry[] = [
     label: '音频',
     category: '链接与媒体',
     description: '用 Shoka 媒体标签生成音频播放器。',
-    source: '{% media audio %}\n- name: 音频名称\n  url: https://example.com/audio.mp3\n{% endmedia %}',
-    notes: ['列表使用 YAML 缩进；name 为曲名，url 为音频地址，也支持仓库播放器可解析的网易云歌曲链接。外部音源需可访问。'],
+    source:
+      '{% media audio %}\n- name: 音频名称\n  artist: 作者\n  url: https://media.example.com/audio.mp3\n  cover: https://media.example.com/cover.webp\n  lrc: https://media.example.com/audio.lrc\n{% endmedia %}',
+    notes: ['只需填可公开访问的音频地址 url。曲名、作者、封面和歌词都可以省略。跨域读取 LRC 文件时，请允许博客域名访问。'],
   },
   {
     id: 'playlist',
     label: '音频歌单',
     category: '链接与媒体',
-    description: '将歌单链接组织成可切换的音频列表。',
-    source: '{% media audio %}\n- title: 我的歌单\n  list:\n    - https://music.163.com/playlist?id=8676645748\n{% endmedia %}',
-    notes: ['title 是列表标题，list 下逐行填写链接。网易云内容的可用性取决于配置的 Meting 服务与歌曲权限。'],
+    description: '把 R2 音频直链和平台歌单分组展示。',
+    source:
+      '{% media audio %}\n- title: 我的歌单\n  list:\n    - name: 音频名称\n      url: https://media.example.com/audio.mp3\n      lrc: |\n        [00:00.00]第一行\n        [00:05.00]第二行\n    - https://music.163.com/playlist?id=8676645748\n{% endmedia %}',
+    notes: [
+      '每个 title 对应一个分页。list 可混排直链、带歌词的曲目和网易云或 QQ 音乐链接。lrc 可填文件地址或按示例直接写入带时间戳的歌词。',
+    ],
   },
   {
     id: 'video',

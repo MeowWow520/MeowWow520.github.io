@@ -5,6 +5,8 @@
  * Separated from the preprocessor to keep parsing and rendering concerns distinct.
  */
 
+import type { AudioTrack, BgmAudioGroup } from '../config/types';
+
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -27,16 +29,9 @@ export interface FriendLinkData {
   color?: string;
 }
 
-export interface MediaItem {
-  name?: string;
-  url?: string;
+export interface MediaItem extends Partial<AudioTrack> {
   title?: string;
-  list?: string[];
-}
-
-interface AudioGroup {
-  title?: string;
-  list: string[];
+  list?: BgmAudioGroup['list'];
 }
 
 export function renderFriendLinks(items: FriendLinkData[]): string {
@@ -55,14 +50,20 @@ export function renderFriendLinks(items: FriendLinkData[]): string {
   return `<div class="friend-links-grid" data-links="${jsonData}">\n${cards}\n</div>`;
 }
 
-export function renderAudioMedia(items: MediaItem[]): string {
-  const groups: AudioGroup[] = [];
-
+export function renderAudioMedia(items: (MediaItem | string)[]): string {
+  const groups: BgmAudioGroup[] = [];
+  let singles: BgmAudioGroup | undefined;
   for (const item of items) {
-    if (item.list && Array.isArray(item.list)) {
+    if (typeof item !== 'string' && Array.isArray(item?.list)) {
       groups.push({ title: item.title, list: item.list });
-    } else if (item.url) {
-      groups.push({ list: [item.url] });
+      singles = undefined;
+    } else if (typeof item === 'string' || item?.url) {
+      if (!singles) {
+        singles = { list: [] };
+        groups.push(singles);
+      }
+      if (typeof item === 'string') singles.list.push(item);
+      else if (item.url) singles.list.push({ ...item, url: item.url });
     }
   }
 

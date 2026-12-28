@@ -1,0 +1,45 @@
+# 自定义歌单和同步歌词
+
+## 博客 R2 目录
+
+存储桶为 `meowwow520-github-io`，公开地址为 `https://r2.meowwow520.moe/`。从桶根目录开始按用途分类。
+
+| 目录 | 用途 |
+| --- | --- |
+| `posts/<文章标识>/` | 文章封面和插图。新文章使用 frontmatter 的 `link`，译文共用原文目录 |
+| `albums/yuri/` | 相册，保留原始文件名和署名 |
+| `site/friends/` | 友链图片 |
+| `site/headers/` | 页头图片 |
+| `music/<曲目标识>/` | 每首歌单独成组，使用 `audio.mp3`、`cover.jpg` 和 `lyrics.lrc` |
+
+新增目录用小写英文、数字和短横线。文件扩展名应与实际格式一致。上传后先检查公开地址，再更新引用。歌词跨域读取需要允许博客域名和本地预览来源。
+
+## 添加曲目
+
+在 [歌单页](../../src/pages/music.md) 的 `{% media audio %}` 和 `{% endmedia %}` 之间追加一组曲目。也可以在文章或写作室里插入完整的音频块。
+
+```yaml
+- title: 我的录音
+  list:
+    - name: 清晨
+      artist: 示例作者
+      url: https://media.example.com/audio/morning.mp3
+      cover: https://media.example.com/art/morning.webp
+      lrc: https://media.example.com/lyrics/morning.lrc
+    - name: 傍晚
+      url: /audio/evening.mp3
+      lrc: |
+        [00:00.00]片头
+        [00:05.50]第一段
+    - https://media.example.com/audio/night.mp3
+```
+
+只需提供可公开播放的音频地址。省略曲名时会显示文件名。封面和歌词均可省略，歌词读取失败时仍可播放音频。LRC 使用 UTF-8 编码，支持一行多个时间戳和毫秒偏移量，例如 `[offset:+250]` 将歌词提前 250 毫秒。
+
+全站播放器使用 [站点配置](../../config/site.yaml) 的 `bgm.audio`。把上面的列表整体缩进四个空格，追加到该位置即可。歌单页和全站播放器分别配置，`bgm.enabled: false` 只关闭全站播放器。修改站点配置后，重启预览或重新构建。
+
+## 使用 Cloudflare R2
+
+1. 给自己有权公开的文件配置[公开访问地址](https://developers.cloudflare.com/r2/buckets/public-buckets/)。填写文件直链，避免使用临时签名地址。所有地址和内嵌歌词都会出现在网页中，请勿填写密钥。
+2. 如果歌词和博客域名不同，在 R2 的 [CORS 设置](https://developers.cloudflare.com/r2/buckets/cors/) 中允许博客来源使用 `GET`。若要本地测试，也加入实际预览来源，例如 `http://127.0.0.1:4321`。
+3. 在浏览器检查文件是否能正常播放、显示封面和读取歌词。直链由浏览器直接加载，只有网易云和 QQ 音乐链接需要 Meting 服务。两种来源可以放在同一份列表中。

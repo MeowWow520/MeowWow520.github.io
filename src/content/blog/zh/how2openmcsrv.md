@@ -6,7 +6,7 @@ primaryLanguage: "zh"
 date: "2026-10-02T01:00:00+08:00"
 updated: "2026-10-23T21:13:40+08:00"
 description: "[未完成]本文将教学如何开设一个 Java 版本 MC 服务器"
-cover: "https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/cover.jpg"
+cover: "https://r2.meowwow520.moe/posts/how2openmcsrv/cover.jpg"
 tags: ["Code", "Minecraft", "Skills"]
 ---
 
@@ -64,7 +64,7 @@ Minecraft 服务器是提供给非内网的公网用户用于联机 Minecraft �
 
 准确来说，是联机的方法。任何一个 Minecraft(以下亦会简称“MC”) 游戏都是一个服务器(除了一些远古版本)，以 26.3 为例，在“游戏菜单”–\>\>“世界选项”–\>\>“多人游戏”中打开局域网功能，MC 会在聊天框中提示: “此世界现已对局域网开放。端口号为\[11404\]”。如果和你连接了同一网络的设备都能通过在“多人游戏”通过添加类似 `[ip:port]` 的方式找到你的单人游戏。一般地，MC 的多人模式会自动寻找局域网中的 MC 服务器。你只需要等待片刻即可。如果没有找到，你可以自己在“加入服务器”中的地址栏输入 `[ip:port]` 来测试连接，其中 ip 是路由器<spoiler-span>(不确定的说法)</spoiler-span>分配给你的内网 ip 地址。你可以通过以下的方法查询你的 ip 地址。
 
-<figure><img alt="c2-port_img_in_26.3" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c2-port_img_in_26.3.png"/><figcaption>c2-port_img_in_26.3</figcaption></figure>
+<figure><img alt="c2-port_img_in_26.3" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c2-port_img_in_26.3.png"/><figcaption>c2-port_img_in_26.3</figcaption></figure>
 
 <details><summary>如何查询 ip 地址</summary><p>1、使用快捷键 <code>Win + R</code>；<br/>2、键入 <code>cmd</code> 或者 <code>powershell</code>；<br/>3、在窗口中键入 <code>ipconfig</code>；<br/>4、找到关键词 <code>IPv4</code>。</p>
 <pre><code class="language-ps">PS C:\Users\MeowWow520&gt; ipconfig
@@ -120,11 +120,11 @@ xxxxxxx
 在这里我使用 Spigot 作为示例。<br>
 首先来到 <a href="https://getbukkit.org/download/spigot/" rel="noopener" target="_blank">https://getbukkit.org/download/spigot/</a> 下载 Spigot。官网的界面如下图所示。如果你要开设一个基于 MC 26.3 的 MC 原版服务器，你应该点击对应 26.3 同一列的 `Download` 按钮。等待浏览器下载完成 `spigot-26.3.jar` 的文件。
 
-<figure><img alt="Spigot 下载界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-spigot_website.png"/><figcaption>Spigot 下载界面</figcaption></figure>
+<figure><img alt="Spigot 下载界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-spigot_website.png"/><figcaption>Spigot 下载界面</figcaption></figure>
 
 > Tips: 如果你的浏览器提示你“**此文件可能损害计算机**”或者相似的说法，你可以通过点击“更多”查找“保留文件”的选项。<spoiler-span>总之不要点击删掉文件的选项</spoiler-span>
 
-<figure><img alt="下载界面的 spigot-26.3.jar 文件" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-spigot_jar_file.png"/><figcaption>下载界面的 spigot-26.3.jar 文件</figcaption></figure>
+<figure><img alt="下载界面的 spigot-26.3.jar 文件" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-spigot_jar_file.png"/><figcaption>下载界面的 spigot-26.3.jar 文件</figcaption></figure>
 
 我们双击 `spigot-26.3.jar` 文件，Windows 会询问我们 `.jar` 文件的打开方式。大多数时候你无法打开这个文件。即便没有询问，你的打开方式也有可能是错误的。接下来为了打开这个文件，我们需要<span style="color: orange">下载 Java</span>。
 
@@ -152,7 +152,7 @@ xxxxxxx
 
 这里我以 <span style="color: orange">Adoptium OpenJDK Temurin</span> 为例: 点击上面的按钮或者打开 <a href="https://adoptium.net/zh-CN/temurin/releases" rel="noopener" target="_blank">https://adoptium.net/zh-CN/temurin/releases</a> 网站，依次找到需要的版本，对应的平台。如下图:
 
-<figure><img alt="Adoptium 下载界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-adoptium_jdk_download_page.png"/><figcaption>Adoptium 下载界面</figcaption></figure>
+<figure><img alt="Adoptium 下载界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-adoptium_jdk_download_page.png"/><figcaption>Adoptium 下载界面</figcaption></figure>
 
 > 几点注意事项:
 >
@@ -162,7 +162,7 @@ xxxxxxx
 
 现在我们下载得到了 `OpenJDK25U-jdk_x64_windows_hotspot_25.x.x.x_x.msi`，双击运行它。`下一步` –\>\> `我接受许可协议中的条款` –\>\> `Install for all users of this machine` –\>\> `修改位置` –\>\> `安装`。修改位置的界面如下:
 
-<figure><img alt="Java 安装界面的修改位置示意图" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-java_install_window.png"/><figcaption>Java 安装界面的修改位置示意图</figcaption></figure>
+<figure><img alt="Java 安装界面的修改位置示意图" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-java_install_window.png"/><figcaption>Java 安装界面的修改位置示意图</figcaption></figure>
 
 > Tips: 一定要修改 OpenJDK 的安装位置!!! 这有利于我们之后找到他!!!!! 示例中我统一将 JDK 放在 E 盘符下的 Lang 文件夹中。
 >
@@ -172,7 +172,7 @@ xxxxxxx
 
 如果你第一次安装 Java，你双击 `spigot-26.3.jar` 文件大概可以看到打开方式中的 `OpenJDK Platform binary` 程序(如下图)。实际上，这个时候(第一次安装)直接双击 `spigot-26.3.jar` 文件也能成功运行。但如果你的电脑上有这多个 Java，这时候你有可能会遇到报错。这是 Java 版本选择错误带来的。为了解决这个问题，我们可以简单的写一个 `start.bat` 来指定 Java 版本打开 `.jar` 文件。
 
-<figure><img alt=".jar 文件打开方式选择界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-jar_openstype.png"/><figcaption>.jar 文件打开方式选择界面</figcaption></figure>
+<figure><img alt=".jar 文件打开方式选择界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-jar_openstype.png"/><figcaption>.jar 文件打开方式选择界面</figcaption></figure>
 
 ## 编写 start.bat
 
@@ -376,11 +376,11 @@ white-list=true
 
 现在你要尝试在本地加入服务器，为了加入原版 26.3 版本的服务器，你需要下载一个原版 26.3。并在多人游戏中选择添加服务器，地址为: `[本地 IP:端口]`。一般的本地 IP 可以填写“127.0.0.1”，而端口是在 `server.properties` 中对应 `server-port` 的那一项。特别地，你也可以在服务器日志中找到类似于“<ins>Starting Minecraft server on *:25565</ins>”的日志信息。这也是端口。在这里我应该填入 `127.0.0.1:25565`。如下图:
 
-<figure><img alt="MC 服务器添加界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-server_add_pages_in_mc.png"/><figcaption>MC 服务器添加界面</figcaption></figure>
+<figure><img alt="MC 服务器添加界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-server_add_pages_in_mc.png"/><figcaption>MC 服务器添加界面</figcaption></figure>
 
 点击“完成”，你就能看到一个属于你的服务器了。如果开启了白名单，你要在服务器后台输入“whitelist add \[player_name\]”，将你自己添加到白名单，当服务器返回给你类似 “<ins>System chat: Added [player_name] to the whitelist</ins>”时，说明添加成功。
 
-<figure><img alt="MC 多人游戏界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-mc_muitplayer_page.png"/><figcaption>MC 多人游戏界面</figcaption></figure>
+<figure><img alt="MC 多人游戏界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-mc_muitplayer_page.png"/><figcaption>MC 多人游戏界面</figcaption></figure>
 
 现在你开启了一个服务器，但是只有你可以加入，如果其他人想要加入现在他们有两个方法：<span style="color: orange">一个是使用局域网</span>，在[\# Chapter 2: 开设服务器有哪些方法](#chapter-2-%E5%BC%80%E8%AE%BE%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%89%E5%93%AA%E4%BA%9B%E6%96%B9%E6%B3%95)中已经对这个方法进行了较为初级的介绍；另一个是<span style="color: orange">通过内网穿透</span>将内网挂载到公网让其他人加入。接下来，就要开始介绍内网穿透了。
 
@@ -390,7 +390,7 @@ white-list=true
 
 实现内网穿透有很多方案，一种是<span style="color: orange">选择已有的运营商</span>，注册一个账号，通过订阅制来获取服务；另一种是<span style="color: orange">自己搭建一个 frp 服务端</span>，这个方法技术力较高，本文不涉及如何搭建，如有需要你可以自行搜索社区提供的内容，下图是 1panel Docker 商店中的 frp 服务端安装位置。
 
-<figure><img alt="1panel Docker 商店" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-1panle_frp_install_page.png"/><figcaption>1panel Docker 商店</figcaption></figure>
+<figure><img alt="1panel Docker 商店" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-1panle_frp_install_page.png"/><figcaption>1panel Docker 商店</figcaption></figure>
 
 这里我以<a href="https://www.natfrp.com/" rel="noopener" target="_blank">樱花内网穿透</a>为例。<span style="color: orange">讲述如何通过樱花映射将内网挂在到公网</span>。
 
@@ -398,15 +398,15 @@ white-list=true
 
 打开 <a href="https://www.natfrp.com/" rel="noopener" target="_blank">https://www.natfrp.com/</a> ，并注册账号。注册后你需要进行实名认证，否则你不能使用中国大陆节点，这会导致你的联机延迟“稍大”。<span style="color: orange">实名认证需要花费 1 RMB</span>。实名认证的位置如下图:
 
-<figure><img alt="樱花映射实名认证位置" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_real_name.png"/><figcaption>樱花映射实名认证位置</figcaption></figure>
+<figure><img alt="樱花映射实名认证位置" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_real_name.png"/><figcaption>樱花映射实名认证位置</figcaption></figure>
 
 ### 下载并安装软件并登录
 
 实名认证之后，你需要下载 Windows 启动器来启动软件。下载位置和安装指引如下图:
 
-<figure><img alt="樱花映射软件下载位置" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_software_download.png"/><figcaption>樱花映射软件下载位置</figcaption></figure>
+<figure><img alt="樱花映射软件下载位置" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_software_download.png"/><figcaption>樱花映射软件下载位置</figcaption></figure>
 
-<figure><img alt="Windows 启动器安装指引" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_software_download_details.png"/><figcaption>Windows 启动器安装指引</figcaption></figure>
+<figure><img alt="Windows 启动器安装指引" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_software_download_details.png"/><figcaption>Windows 启动器安装指引</figcaption></figure>
 
 运行安装程序之前请你一并确定<span style="color: orange">完成了樱花映射软件安装前的系统设置</span>:
 
@@ -419,9 +419,9 @@ white-list=true
 
 在软件安装阶段，你可以**无脑“下一步”**。接下来你要复制登录密钥并在启动器上登录。获取和登录位置如下:
 
-<figure><img alt="登录密钥获取" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_access_code.png"/><figcaption>登录密钥获取</figcaption></figure>
+<figure><img alt="登录密钥获取" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_access_code.png"/><figcaption>登录密钥获取</figcaption></figure>
 
-<figure><img alt="Windows 启动器登录界面" loading="lazy" src="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_access_code_login_in.png"/><figcaption>Windows 启动器登录界面</figcaption></figure>
+<figure><img alt="Windows 启动器登录界面" loading="lazy" src="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_access_code_login_in.png"/><figcaption>Windows 启动器登录界面</figcaption></figure>
 
 ### 选择节点
 
@@ -431,7 +431,7 @@ white-list=true
 
 <figure>
   <video data-inline-demo controls muted loop playsinline preload="metadata" width="1064" height="762" aria-label="选择节点操作演示" src="/media/natfrp-create-port.mp4"></video>
-  <figcaption>选择节点 · <a href="https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/c4-s1-natfrp_create_port.gif" rel="noopener" target="_blank">查看原始 GIF</a></figcaption>
+  <figcaption>选择节点 · <a href="https://r2.meowwow520.moe/posts/how2openmcsrv/c4-s1-natfrp_create_port.gif" rel="noopener" target="_blank">查看原始 GIF</a></figcaption>
 </figure>
 
 #### 文字教程

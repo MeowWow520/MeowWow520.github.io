@@ -4,23 +4,22 @@ title: "歌单"
 description: "我喜欢的音乐"
 ---
 
-这里可以放你喜欢的音乐歌单。
-
-使用 `{% media audio %}` 标签嵌入网易云音乐或 QQ 音乐歌单：
-
-```markdown
 {% media audio %}
 - title: 我的歌单
   list:
-    - https://music.163.com/#/playlist?id=你的歌单ID
-{% endmedia %}
-```
-
-{% media audio %}
-- title: 诗岸歌单 山山～全是山山～
-  list:
-    - https://music.163.com/#/playlist?id=8676645748
-- title: 超かぐや姫！
-  list:
-    - https://music.163.com/#/album?id=358640968
+    - name: CHE.R.RY - From THE FIRST TAKE
+      artist: YUI
+      url: https://r2.meowwow520.moe/music/cherry-first-take/audio.mp3
+      cover: https://r2.meowwow520.moe/music/cherry-first-take/cover.jpg
+      lrc: https://r2.meowwow520.moe/music/cherry-first-take/lyrics.lrc
+    - name: Lily
+      artist: Hinako Yaotose (Reina Ueda)
+      url: https://r2.meowwow520.moe/music/lily/audio.mp3
+      cover: https://r2.meowwow520.moe/music/lily/cover.jpg
+      lrc: https://r2.meowwow520.moe/music/lily/lyrics.lrc
+    - name: 裙摆与向日葵花
+      artist: 多多poi丶
+      url: https://r2.meowwow520.moe/music/qunbai-yu-xiangrikui/audio.mp3
+      cover: https://r2.meowwow520.moe/music/qunbai-yu-xiangrikui/cover.jpg
+      lrc: https://r2.meowwow520.moe/music/qunbai-yu-xiangrikui/lyrics.lrc
 {% endmedia %}

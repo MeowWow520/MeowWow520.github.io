@@ -17,6 +17,8 @@ export function parseLrc(lrcText: string): LrcLine[] {
   if (!lrcText) return [];
 
   const lines: LrcLine[] = [];
+  // A positive LRC offset advances the lyrics relative to playback.
+  const offset = Number(lrcText.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/im)?.[1] ?? 0) / 1000;
 
   for (const line of lrcText.split('\n')) {
     const trimmed = line.trim();
@@ -28,8 +30,8 @@ export function parseLrc(lrcText: string): LrcLine[] {
     for (let match = TIME_REGEX.exec(trimmed); match !== null; match = TIME_REGEX.exec(trimmed)) {
       const min = Number.parseInt(match[1], 10);
       const sec = Number.parseInt(match[2], 10);
-      const ms = match[3] ? Number.parseInt(match[3].padEnd(3, '0'), 10) : 0;
-      timestamps.push(min * 60 + sec + ms / 1000);
+      const fraction = match[3] ? Number(`0.${match[3]}`) : 0;
+      timestamps.push(min * 60 + sec + fraction - offset);
       lastIndex = match.index + match[0].length;
     }
     TIME_REGEX.lastIndex = 0;

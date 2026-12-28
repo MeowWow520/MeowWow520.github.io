@@ -6,7 +6,7 @@ primaryLanguage: "zh"
 date: "2026-04-15T19:00:00+08:00"
 updated: "2026-10-10T23:39:47+08:00"
 description: "English version for \"为什么上伊那牡丹透露出别具一格的魅魔气息\""
-cover: "https://r2.meowwow520.moe/assets/_posts-image/Anime_BotanKamiina/cover.png"
+cover: "https://r2.meowwow520.moe/posts/anime-botan-kamiina/cover.png"
 tags: ["Anime", "整活"]
 ---
 

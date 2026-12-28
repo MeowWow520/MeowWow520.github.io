@@ -6,7 +6,7 @@ primaryLanguage: "zh"
 date: "2026-02-23T12:00:00+08:00"
 updated: "2026-10-26T19:49:44+08:00"
 description: "[未完成] 本文将教学如何汉化 MC 整合包"
-cover: "https://r2.meowwow520.moe/assets/_posts-image/how2openmcsrv/cover.jpg"
+cover: "https://r2.meowwow520.moe/posts/how2openmcsrv/cover.jpg"
 tags: ["Minecraft", "Skills"]
 ---
 

@@ -633,9 +633,20 @@ export interface DevConfig {
 // BGM (Background Music) Configuration
 // =============================================================================
 
+export interface AudioTrack {
+  url: string;
+  name?: string;
+  artist?: string;
+  cover?: string;
+  /** Alias used by Meting. */
+  pic?: string;
+  /** Public LRC URL, site path or inline timestamped text. */
+  lrc?: string;
+}
+
 export interface BgmAudioGroup {
   title?: string;
-  list: string[];
+  list: (string | AudioTrack)[];
 }
 
 export interface BgmConfig {

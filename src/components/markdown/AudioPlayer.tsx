@@ -1,37 +1,25 @@
 /**
  * AudioPlayer — main container component for the custom Meting audio player.
  *
- * Rendered via portal from ContentEnhancer. Resolves music URLs through the
- * Meting API at runtime, builds a grouped playlist, and renders the player UI.
+ * Rendered via portal from ContentEnhancer. Combines direct audio and Meting results into a grouped playlist.
  */
 
 import { useAudioPlayer } from '@hooks/useAudioPlayer';
 import { useElementVisibility } from '@hooks/useElementVisibility';
 import { useTranslation } from '@hooks/useTranslation';
-import type { MetingSong } from '@lib/meting';
-import { resolvePlaylist } from '@lib/meting';
+import type { BgmAudioGroup } from '@lib/config/types';
+import { type MetingSong, resolvePlaylist } from '@lib/meting';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PlayerPlaylist } from './audio-player/PlayerPlaylist';
+import { PlayerPlaylist, type PlaylistGroup } from './audio-player/PlayerPlaylist';
 import { PlayerPreview } from './audio-player/PlayerPreview';
 import { MediaControls } from './shared/MediaControls';
-
-interface AudioGroup {
-  title?: string;
-  list: string[];
-}
-
-interface PlaylistGroup {
-  title?: string;
-  startIndex: number;
-  count: number;
-}
 
 interface AudioPlayerProps {
   element: HTMLElement;
 }
 
 async function resolveGroupsSequentially(
-  groups: AudioGroup[],
+  groups: BgmAudioGroup[],
   apiUrl: string | undefined,
   index = 0,
   resolved: MetingSong[][] = [],
@@ -48,7 +36,7 @@ export function AudioPlayer({ element }: AudioPlayerProps) {
   const dataSrc = element.dataset.src || '[]';
   const apiUrl = element.dataset.api;
 
-  const audioGroups: AudioGroup[] = useMemo(() => {
+  const audioGroups: BgmAudioGroup[] = useMemo(() => {
     try {
       return JSON.parse(dataSrc);
     } catch {
@@ -63,7 +51,7 @@ export function AudioPlayer({ element }: AudioPlayerProps) {
   const [activeTab, setActiveTab] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Resolve all URLs via Meting API
+  // Resolve direct tracks and platform links
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryCount is an intentional trigger to re-run the effect
   useEffect(() => {
     if (!isVisible) return;
@@ -91,7 +79,7 @@ export function AudioPlayer({ element }: AudioPlayerProps) {
 
         if (!cancelled) {
           setTracks(allTracks);
-          setGroups(resolvedGroups);
+          setGroups(resolvedGroups.filter((group) => group.count > 0));
           setLoading(false);
         }
       } catch (err) {

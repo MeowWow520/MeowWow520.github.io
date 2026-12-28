@@ -76,7 +76,7 @@ export default function GlobalBGMPlayer({ audioGroups, metingApi }: GlobalBGMPla
             resolvedGroups.push({ title: audioGroups[i].title, startIndex, count: results[i].length });
           }
           setTracks(allTracks);
-          setGroups(resolvedGroups);
+          setGroups(resolvedGroups.filter((group) => group.count > 0));
           setLoading(false);
         }
       } catch (err) {

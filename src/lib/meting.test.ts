@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { fetchMeting, type MetingSong } from './meting';
+import { parseLrc } from '../components/markdown/audio-player/LrcParser';
+import { fetchMeting, type MetingSong, resolvePlaylist } from './meting';
 
 const song: MetingSong = {
   name: 'Test song',
@@ -74,4 +75,63 @@ test('inline lyrics, relative assets, and absent lyrics remain unchanged', async
   mockMeting(t, [inline, noLyrics]);
   const resolved = await fetchMeting('netease', 'playlist', '42');
   assert.deepEqual(resolved, [inline, noLyrics]);
+});
+
+test('R2 URLs and local files keep their metadata and do not contact Meting', async (t) => {
+  const { fetch } = mockMeting(t, []);
+  const url = 'https://cdn.example/music.163.com/song?id=17&key=a%2Fb';
+  const lrc = '[00:00]One\n[00:01]Two';
+  const tracks = await resolvePlaylist([
+    { url, name: 'Test', artist: 'Artist', cover: '/image.png', lrc },
+    'https://media.example/%E8%AF%95%20A.mp3?q=x',
+    { url: '/music/b.ogg', pic: '/b.jpg', lrc: '/b.lrc' },
+  ]);
+  assert.deepEqual(tracks, [
+    { url, name: 'Test', artist: 'Artist', pic: '/image.png', lrc },
+    { url: 'https://media.example/%E8%AF%95%20A.mp3?q=x', name: '试 A', artist: '', pic: '', lrc: '' },
+    { url: '/music/b.ogg', name: 'b', artist: '', pic: '/b.jpg', lrc: '/b.lrc' },
+  ]);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('mixed lists preserve order and skip invalid entries without dropping direct tracks', async (t) => {
+  const { fetch } = mockMeting(t, [song]);
+  const tracks = await resolvePlaylist([
+    'https://music.163.com/#/playlist?id=42',
+    '',
+    'javascript:alert(1)',
+    'https://user:password@example.org/song',
+    '//example.org/song',
+    'bad',
+    'https://music.163.com/',
+    { url: '/test.wav', cover: 'data:text/html,invalid', lrc: 'https://media.example/test.lrc' },
+    'https://y.qq.com/n/ryqq/song/123',
+  ]);
+  assert.deepEqual(
+    tracks.map((track) => track.name),
+    [song.name, 'test', song.name],
+  );
+  assert.equal(tracks[1].pic, '');
+  assert.equal(tracks[1].lrc, 'https://media.example/test.lrc');
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test('LRC handles repeated timestamps, offsets, BOM, fractions and line breaks', () => {
+  assert.deepEqual(parseLrc('\uFEFF[ar:Test]\r\n[00:03.2500][00:01.5]Cue\r\n[offset:+250]\n[00:02.25]'), [
+    { time: 1.25, text: 'Cue' },
+    { time: 2, text: '' },
+    { time: 3, text: 'Cue' },
+  ]);
+  assert.deepEqual(parseLrc('[offset:-1000]\n[01:00]Start'), [{ time: 61, text: 'Start' }]);
+  assert.deepEqual(parseLrc('invalid'), []);
+});
+
+test('an unavailable platform cannot discard a working direct track', async (t) => {
+  const { fetch } = mockMeting(t, []);
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+  const tracks = await resolvePlaylist(['https://music.163.com/playlist?id=123', '/track.wav']);
+  assert.deepEqual(
+    tracks.map((track) => track.url),
+    ['/track.wav'],
+  );
 });
