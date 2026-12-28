@@ -1,5 +1,6 @@
 ---
 import ColophonMeta from '@components/post/colophon/ColophonMeta.astro';
+import ReadingTimeIcon from '@components/post/ReadingTimeIcon.astro';
 import { Routes } from '@constants/router';
 import { createArticleStatsConfig, motionConfig, siteConfig } from '@constants/site-config';
 import { colophonItemsAt } from '@lib/content/colophon';
@@ -120,7 +121,7 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
                 <Icon name="fa6-solid:pen-nib" /> {t(locale, "post.wordCount", { count: readState?.words ?? 0 })}
               </span>
               <span class="flex items-center gap-1">
-                <Icon name="fa6-solid:clock" />
+                <ReadingTimeIcon />
                 {readState?.text}
               </span>
               {pageStatsConfig && (

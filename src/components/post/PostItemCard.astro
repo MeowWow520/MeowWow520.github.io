@@ -1,6 +1,7 @@
 ---
 // 导入所需的库和类型
 import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import ReadingTimeIcon from '@components/post/ReadingTimeIcon.astro';
 import { Badge } from '@components/ui/badge';
 import { Button } from '@components/ui/button';
 import { ScrollableRow } from '@components/ui/ScrollableRow';
@@ -136,7 +137,7 @@ const titleMorph = postTitleMorphName(slug);
           title={t(locale, 'post.readingTimeTooltip', { time: readingTime })}
           data-tooltip-placement="top"
         >
-          <Icon name="fa6-solid:clock" />
+          <ReadingTimeIcon />
           {readingTime}
         </button>
 

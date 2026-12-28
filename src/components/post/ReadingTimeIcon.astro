@@ -1,0 +1,9 @@
+---
+import { christmasConfig } from '@constants/site-config';
+import { Icon } from 'astro-icon/components';
+
+const showSnow = christmasConfig.enabled && christmasConfig.features.readingTimeSnow;
+---
+
+<Icon name="fa6-solid:clock" class={showSnow ? 'in-[html.christmas]:hidden' : undefined} aria-hidden="true" />
+{showSnow && <Icon name="fa6-solid:snowflake" class="hidden in-[html.christmas]:inline-block" aria-hidden="true" />}
