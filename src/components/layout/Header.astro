@@ -25,7 +25,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
 >
   <div class={`header-inner mx-auto tablet:w-full px-6 tablet:pl-0 tablet:pr-3 ${MAX_WIDTH.content}`}>
     <div class="header-capsule" aria-hidden="true"></div>
-    <div class="header-content tablet:grid tablet:grid-cols-[minmax(3rem,1fr)_auto_1fr] tablet:gap-x-3 flex items-center justify-between">
+    <div class="header-content tablet:grid tablet:grid-cols-[3rem_minmax(0,1fr)_auto] tablet:gap-x-3 flex items-center justify-between">
       <!-- Desktop: Always show logo -->
       <a
         transition:persist="page-header-avatar"
@@ -38,7 +38,7 @@ const locale = getLocaleFromUrl(Astro.url.pathname);
         {showLogo ? <img src={logoSrc} alt="" class="h-8 w-auto" width="448" height="153" /> : <p class="logo-text">{alternate || title}</p>}
       </a>
       <!-- Mobile: MobilePostHeader (shows heading on post pages, logo otherwise) -->
-      <div class="tablet:col-start-2 tablet:flex hidden items-center justify-center">
+      <div class="tablet:col-start-2 tablet:flex tablet:@container hidden items-center justify-center">
         {isPostPage ? (
           <MobilePostHeader
             client:media="(max-width: 992px)"

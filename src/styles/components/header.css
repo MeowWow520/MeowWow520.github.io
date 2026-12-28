@@ -94,6 +94,13 @@ html.theme-transition .header-content {
   color: hsl(var(--primary));
 }
 
+@media (width <= 992px) {
+  .header-content .logo-text {
+    font-size: min(2rem, 13cqi);
+    white-space: nowrap;
+  }
+}
+
 @media (width > 992px) {
   #site-header {
     view-transition-name: none;

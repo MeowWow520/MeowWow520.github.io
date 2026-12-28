@@ -67,11 +67,11 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
       !data && title ? (
         <h1
           class:list={[
-            'motion-rise shadow-text word-break flex items-center gap-2 text-center font-bold text-balance',
+            'motion-rise shadow-text flex items-center gap-2 text-center font-bold whitespace-nowrap',
             MAX_WIDTH.content,
             compact
-              ? 'text-4xl/[1.15] tracking-[0.08em] tablet:text-3xl/[1.15] tablet:tracking-[0.05em]'
-              : 'text-5xl/[1.2] tracking-widest',
+              ? 'text-4xl/[1.15] tracking-[0.08em] tablet:text-[min(1.875rem,8vw)]/[1.15] tablet:tracking-[0.05em]'
+              : 'text-[min(3rem,8vw)]/[1.2] tracking-widest',
           ]}
         >
           {siteConfig.alternate || siteConfig.name}
@@ -135,7 +135,7 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
           )}
         </>
       ) : (
-        <h1 class="motion-rise shadow-text font-chill-round text-5xl/[1.2] font-bold tracking-widest">
+        <h1 class="motion-rise shadow-text font-chill-round text-[min(3rem,10vw)]/[1.2] font-bold tracking-widest whitespace-nowrap">
           {siteConfig.alternate || siteConfig.name}
         </h1>
       )
