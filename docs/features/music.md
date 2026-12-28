@@ -8,7 +8,9 @@
 | --- | --- |
 | `posts/<文章标识>/` | 文章封面和插图。新文章使用 frontmatter 的 `link`，译文共用原文目录 |
 | `albums/yuri/` | 相册，保留原始文件名和署名 |
-| `site/friends/` | 友链图片 |
+| `site/avatars/current.webp` | 当前博主头像，独立于 Friends 页和首页封面 |
+| `site/avatars/history/` | 博主的历史头像，沿用旧桶 `assets/handers/` 中的文件名 |
+| `site/friends/` | Friends 页的友链图片，与博主头像分开管理 |
 | `site/headers/` | 页头图片 |
 | `music/<曲目标识>/` | 每首歌单独成组，使用 `audio.mp3`、`cover.jpg` 和 `lyrics.lrc` |
 

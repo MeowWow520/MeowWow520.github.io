@@ -18,7 +18,7 @@ site:
   description: |-
     🌸Yuri Anime 💻 Coding 🎵Music
     Some says there are what you should explore
-  avatar: /img/avatar.webp # 网站头像
+  avatar: https://r2.meowwow520.moe/site/avatars/current.webp # 网站头像
   showLogo: false # 是否显示图形 Logo；默认显示站点名称，启用后可替换 src/assets/svg/logo.svg
   author: MeowWow520
   url: https://meowwow520.moe # 站点 URL 用于 RSS 和 SEO
