@@ -151,8 +151,8 @@ try {
     const mixed = `首段。\n\n> 引用\n\n- 列表\n\n![图](/image)\n\n## 小节\n\n[文字](/a)链接。\n\n${longTail}`;
     for (const mode of ['indent', 'drop']) {
       const result = await render(mixed, 'zh', mode);
-      assert.deepEqual(result.indents, ['32px', '32px', '32px']);
-      assert.equal(result.count, 0);
+      assert.deepEqual(result.indents, ['32px', '32px', mode === 'drop' ? '0px' : '32px']);
+      assert.equal(result.count, mode === 'drop' ? 1 : 0);
       assert.equal(await page.locator('blockquote [data-opening-paragraph], li [data-opening-paragraph]').count(), 0);
     }
     assert.equal((await render(mixed, 'zh', '')).marked, 0);
@@ -193,8 +193,9 @@ try {
     assert.equal((await render(`{星^とてもながいよみかたです}の下。${longTail}`, 'ja')).count, 0);
     for (const source of ['[Ctrl]{.kbd}', '[通知]{.label .primary}', '[彩色]{.rainbow}', '!!隐去!!{.blur}', '$x^2$']) {
       const mixedInline = await render(`${source}后面是正文。${longTail}\n\n${longTail}`);
-      assert.deepEqual(mixedInline.indents, ['32px', '32px'], source);
-      assert.equal(mixedInline.count, 0, source);
+      assert.deepEqual(mixedInline.indents, ['32px', '0px'], source);
+      assert.equal(mixedInline.value, '沿', source);
+      assert.equal(mixedInline.count, 1, source);
       const widgets = page.locator('p > :is(.kbd, .label, .katex)');
       if (await widgets.count()) assert.equal(await widgets.first().evaluate((el) => getComputedStyle(el).textIndent), '0px');
     }
@@ -208,8 +209,8 @@ try {
       .slice(0, lines)
       .join('<br>');
     const result = await render(`${source}\n\n${longTail}`);
-    assert.equal(result.count, lines > 3 ? 1 : 0);
-    assert.deepEqual(result.indents, [lines > 3 ? '0px' : '32px', '32px']);
+    assert.equal(result.count, lines > 3 ? 2 : 1);
+    assert.deepEqual(result.indents, [lines > 3 ? '0px' : '32px', '0px']);
   }
   assert.equal((await render('首段。', 'zh', 'indent')).indent, '32px');
   assert.equal((await render('[{星^ほし}]{.blue}の下で**歩く**。<br>次の行。<br>三行目。', 'ja')).count, 0);
@@ -223,6 +224,32 @@ try {
       timeout: 2000,
     });
   };
+  // One article, multiple paragraphs: changes must work in both directions without reloading.
+  const copy = ['短段。', `说${'山'.repeat(59)}`, `《春》${'山'.repeat(37)}`, '海'.repeat(100)];
+  await render(copy.join('\n\n'));
+  for (const [width, initials] of [
+    ['30em', ['', '', '', '海']],
+    ['20em', ['', '', '', '海']],
+    ['19em', ['', '说', '', '海']],
+    ['10em', ['', '说', '《', '海']],
+    ['30em', ['', '', '', '海']],
+  ]) {
+    await changeWidth(width, initials.filter(Boolean).length);
+    const states = await page
+      .locator('p')
+      .evaluateAll((ps) => ps.map((p) => [p.querySelector('[data-initial]')?.textContent ?? '', p.textContent]));
+    assert.deepEqual(
+      states,
+      initials.map((initial, i) => [initial, copy[i]]),
+    );
+  }
+  await changeWidth('', 0);
+  const colored = await render(
+    `短段。\n\n<span style="color: #9ebbe7">蓝色</span>${longTail}\n\nFurthermore, ${'the coast was quiet. '.repeat(35)}`,
+  );
+  assert.equal(colored.count, 2);
+  assert.equal(await page.locator('span[style] [data-initial]').textContent(), '蓝');
+  assert.equal(await page.locator('[data-initial]').last().textContent(), 'F');
   const boundary = '山'.repeat(60);
   await render(boundary);
   for (let round = 0; round < 2; round++) {

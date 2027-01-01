@@ -85,7 +85,13 @@ function decorateRuby(ruby: Element) {
 function leadingNode(node: ChildNode | undefined): Text | Element | undefined {
   while (node?.nodeType === 1) {
     const element = node as Element;
-    if (element.matches(excluded) || element.hasAttribute('style')) return;
+    if (element.matches(excluded)) return;
+    // Author-supplied text colors are safe to inherit. Leave other inline effects untouched.
+    if (
+      element.hasAttribute('style') &&
+      (!(element instanceof HTMLElement) || Array.from(element.style).some((key) => key !== 'color'))
+    )
+      return;
     if (element.matches('ruby')) return element;
     if (!element.matches(inline)) return;
     if (element.matches('a') && rawLink.test(element.textContent?.trim() ?? '')) return;
@@ -154,30 +160,47 @@ function hasFourthLine(paragraph: HTMLElement) {
   return false;
 }
 
-function watchDropCap(paragraph: HTMLElement) {
-  let cap: HTMLElement | undefined;
+function restoreInitial(cap: HTMLElement) {
+  const initial = cap.firstChild;
+  cap.replaceWith(...cap.childNodes);
+  // Rejoin split text before measuring, without normalizing unrelated component subtrees.
+  if (initial instanceof Text && initial.nextSibling instanceof Text) {
+    initial.appendData(initial.nextSibling.data);
+    initial.nextSibling.remove();
+  }
+}
+
+/** Share one observer per article. Measure all natural paragraphs before writing any floats or indents. */
+function watchDropCaps(paragraphs: HTMLElement[]) {
+  const caps: HTMLElement[] = [];
   const restore = () => {
-    if (!cap) return;
-    const initial = cap.firstChild;
-    cap.replaceWith(...cap.childNodes);
-    // Rejoin the split text before measuring, without normalizing unrelated component subtrees.
-    if (initial instanceof Text && initial.nextSibling instanceof Text) {
-      initial.appendData(initial.nextSibling.data);
-      initial.nextSibling.remove();
-    }
-    cap = undefined;
+    for (const cap of caps) restoreInitial(cap);
+    caps.length = 0;
   };
   const measure = () => {
     restore();
-    // Neither the fallback indent nor the initial may create the fourth line.
-    delete paragraph.dataset.openingParagraph;
-    if (hasFourthLine(paragraph)) cap = decorateInitial(paragraph);
-    paragraph.dataset.openingParagraph = cap ? 'drop' : 'indent';
+    // An indent or a float must not create its own fourth line.
+    for (const p of paragraphs) delete p.dataset.openingParagraph;
+    const eligible = paragraphs.map(hasFourthLine);
+    for (const [index, p] of paragraphs.entries()) {
+      const cap = eligible[index] ? decorateInitial(p) : undefined;
+      if (cap) caps.push(cap);
+      p.dataset.openingParagraph = cap ? 'drop' : 'indent';
+    }
   };
-  // Ignore notifications caused by our own float changing the paragraph height,
-  // and unrelated root changes such as a theme switch or scroll locking.
-  const layoutKey = () => {
-    const style = getComputedStyle(paragraph);
+
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      measure();
+    });
+  };
+  // Ignore notifications caused by our own floats changing the paragraph height.
+  // A font change can alter line breaks even when the available width stays fixed.
+  const layoutKey = (p: Element) => {
+    const style = getComputedStyle(p);
     return [
       style.width,
       style.fontFamily,
@@ -191,32 +214,39 @@ function watchDropCap(paragraph: HTMLElement) {
       style.lineBreak,
     ].join('|');
   };
-  let layout = layoutKey();
-  const refresh = () => {
-    const next = layoutKey();
-    if (layout === next) return;
-    layout = next;
-    measure();
+  const layouts = new WeakMap<Element, string>();
+  const refresh = (p: Element) => {
+    const next = layoutKey(p);
+    if (layouts.get(p) !== next) schedule();
+    layouts.set(p, next);
   };
-  measure();
-  const resize = new ResizeObserver(refresh);
-  resize.observe(paragraph);
-  const preferences = new MutationObserver(refresh);
+  const resize = new ResizeObserver((entries) => {
+    for (const { target } of entries) refresh(target);
+  });
+  const preferences = new MutationObserver(() => refresh(paragraphs[0]));
   preferences.observe(document.documentElement, {
     attributeFilter: ['data-reader-font', 'data-font-preset', 'style', 'class'],
   });
-  document.fonts.addEventListener('loadingdone', measure);
+  for (const p of paragraphs) {
+    layouts.set(p, layoutKey(p));
+    resize.observe(p);
+  }
+  measure();
+  window.addEventListener('resize', schedule);
+  document.fonts.addEventListener('loadingdone', schedule);
   return () => {
     resize.disconnect();
     preferences.disconnect();
-    document.fonts.removeEventListener('loadingdone', measure);
+    window.removeEventListener('resize', schedule);
+    document.fonts.removeEventListener('loadingdone', schedule);
+    cancelAnimationFrame(frame);
     restore();
   };
 }
 
 const activeOpenings = new WeakMap<HTMLElement, () => void>();
 
-/** Indent every top-level prose paragraph. Only the opening paragraph can replace its indent with a drop cap. */
+/** Indent every top-level prose paragraph. Each paragraph independently qualifies for a drop cap. */
 export function applyArticleOpening(root: HTMLElement) {
   const mode = root.dataset.opening;
   if (mode !== 'drop' && mode !== 'indent') return;
@@ -225,8 +255,10 @@ export function applyArticleOpening(root: HTMLElement) {
   const content = root.querySelector<HTMLElement>(':scope > [data-decrypted-post]') ?? root;
   const paragraphs = Array.from(content.querySelectorAll<HTMLElement>(':scope > p')).filter(isProse);
   if (!paragraphs.length) return;
-  for (const paragraph of paragraphs) paragraph.dataset.openingParagraph = 'indent';
-  const stop = mode === 'drop' && CSS.supports('font-size', '1lh') ? watchDropCap(paragraphs[0]) : undefined;
+  const stop = mode === 'drop' && CSS.supports('font-size', '1lh') ? watchDropCaps(paragraphs) : undefined;
+  if (!stop) {
+    for (const paragraph of paragraphs) paragraph.dataset.openingParagraph = 'indent';
+  }
   const cleanup = () => {
     activeOpenings.delete(root);
     stop?.();

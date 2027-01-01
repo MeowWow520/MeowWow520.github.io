@@ -214,7 +214,7 @@ export default function ArticleProperties({ data, error, colophon, onChange, onL
         <div className="editor-toggle">
           <label htmlFor={`${fieldId}-dropCap`}>
             <strong>首字下沉</strong>
-            <small>首段超过三行时首字下沉两行，其余段落自动缩进</small>
+            <small>每段单独判断，满四行时首字下沉两行，短段自动缩进</small>
           </label>
           <Switch
             id={`${fieldId}-dropCap`}
