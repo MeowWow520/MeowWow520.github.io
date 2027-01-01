@@ -1,13 +1,13 @@
 /**
  * Rehype plugin for Shoka-style attribute syntax
  *
- * Handles two patterns:
+ * Handles three patterns:
  * 1. Inline: [text]{.class1 .class2 #id} → <span class="class1 class2" id="id">text</span>
  * 2. Block-level: A paragraph containing only {.class} → applies to previous sibling element
  * 3. List item: trailing {.class} on li text → applies to the <li>
  */
 import type { Element, ElementContent, Root, Text } from 'hast';
-import { visit } from 'unist-util-visit';
+import { SKIP, visit } from 'unist-util-visit';
 
 /** Parse {.class1 .class2 #id key=value} into properties */
 function parseAttrs(attrStr: string): Record<string, string> {
@@ -45,16 +45,64 @@ function applyAttrs(element: Element, attrs: Record<string, string>) {
   }
 }
 
-/** Check if a text node contains inline attr syntax [text]{.class} */
-const INLINE_ATTR_REGEX = /\[([^\]]*)\]\{([^}]+)\}/g;
+const LITERAL_TAGS = new Set(['pre', 'code', 'script', 'style', 'textarea']);
+
+/**
+ * Match brackets across siblings, keeping their original nodes inside the span.
+ * Ruby arrives as raw HTML in Astro and as parsed elements in the editor.
+ * Open brackets stay literal until a matching ]{attrs} closes them.
+ */
+function wrapInlineAttrs(parent: Element) {
+  if (!parent.children.some((child) => child.type === 'text' && child.value.includes(']{'))) return;
+
+  const parts: ElementContent[] = [];
+  const openings: number[] = [];
+  for (const child of parent.children) {
+    if (child.type !== 'text') {
+      parts.push(child);
+      continue;
+    }
+
+    let offset = 0;
+    for (const match of child.value.matchAll(/\[|\](?:\{([^}]+)\})?/g)) {
+      if (match.index > offset) parts.push({ type: 'text', value: child.value.slice(offset, match.index) });
+      offset = match.index + match[0].length;
+
+      if (match[0] === '[') {
+        openings.push(parts.length);
+        parts.push({ type: 'text', value: '[' });
+        continue;
+      }
+
+      const start = openings.pop();
+      if (start === undefined || !match[1]) {
+        parts.push({ type: 'text', value: match[0] });
+        continue;
+      }
+
+      parts[start] = {
+        type: 'element',
+        tagName: 'span',
+        properties: parseAttrs(match[1]),
+        children: parts.splice(start + 1),
+      };
+    }
+    if (offset < child.value.length) parts.push({ type: 'text', value: child.value.slice(offset) });
+  }
+  parent.children = parts;
+}
 
 /** Check if text is a block-level attr-only pattern {.class} */
 const BLOCK_ATTR_REGEX = /^\{([^}]+)\}$/;
 
 export function rehypeShokaAttrs() {
   return (tree: Root) => {
-    // Pass 1: Handle block-level {.class} paragraphs → apply to previous sibling
+    // Resolve inline spans before list items can consume their trailing attributes.
     visit(tree, 'element', (node: Element, index, parent) => {
+      if (LITERAL_TAGS.has(node.tagName)) return SKIP;
+      wrapInlineAttrs(node);
+
+      // Block-level {.class} paragraphs apply to the previous sibling.
       if (node.tagName !== 'p' || index === undefined || !parent) return;
 
       // Check if paragraph has only text content matching {.class}
@@ -85,6 +133,7 @@ export function rehypeShokaAttrs() {
     const TRAILING_ATTR_REGEX = /^\{([^}]+)\}/;
 
     visit(tree, 'element', (node: Element) => {
+      if (LITERAL_TAGS.has(node.tagName)) return SKIP;
       // --- Part A: List item trailing {.class} ---
       // Scans all children of <li> for trailing {.class} patterns — handles:
       //   - Direct text child (simple li)
@@ -97,7 +146,7 @@ export function rehypeShokaAttrs() {
 
           if (child.type === 'text') {
             textNode = child;
-          } else if (child.type === 'element' && child.children.length > 0) {
+          } else if (child.type === 'element' && child.tagName === 'p') {
             const last = child.children[child.children.length - 1];
             if (last?.type === 'text') textNode = last as Text;
           }
@@ -150,51 +199,6 @@ export function rehypeShokaAttrs() {
           children.splice(i, 1);
         }
       }
-    });
-
-    // Pass 3: Handle inline [text]{.class} in text nodes
-    visit(tree, 'text', (node: Text, index, parent) => {
-      if (index === undefined || !parent) return;
-      if (!('children' in parent)) return;
-
-      const text = node.value;
-      if (!text.includes(']{')) return;
-
-      INLINE_ATTR_REGEX.lastIndex = 0;
-      const parts: ElementContent[] = [];
-      let lastIndex = 0;
-      for (let match = INLINE_ATTR_REGEX.exec(text); match !== null; match = INLINE_ATTR_REGEX.exec(text)) {
-        // Text before match
-        if (match.index > lastIndex) {
-          parts.push({ type: 'text', value: text.slice(lastIndex, match.index) });
-        }
-
-        const content = match[1];
-        const attrStr = match[2];
-        const attrs = parseAttrs(attrStr);
-
-        const span: Element = {
-          type: 'element',
-          tagName: 'span',
-          properties: {},
-          children: [{ type: 'text', value: content }],
-        };
-        applyAttrs(span, attrs);
-        parts.push(span);
-
-        lastIndex = match.index + match[0].length;
-      }
-
-      if (parts.length === 0) return;
-
-      // Remaining text
-      if (lastIndex < text.length) {
-        parts.push({ type: 'text', value: text.slice(lastIndex) });
-      }
-
-      // Replace original text node — skip past newly inserted parts
-      (parent as Element).children.splice(index, 1, ...parts);
-      return index + parts.length;
     });
   };
 }

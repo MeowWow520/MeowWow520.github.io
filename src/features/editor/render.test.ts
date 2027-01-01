@@ -47,6 +47,17 @@ test('real Shoka inline effects, containers and annotated quiz lists retain the 
   assert.deepEqual(headings, [{ depth: 2, slug: 'shoka-示例', text: 'Shoka 示例' }]);
 });
 
+test('inline attributes wrap both parsed ruby elements in the editor preview', async () => {
+  const source = '前文，[{青空^あおぞら} {光^ひかり}]{.theme-blue} 后文。';
+  const { html } = await renderEditorMarkdown(source);
+  assert.equal(
+    html,
+    '<p>前文，<span class="theme-blue"><ruby>青空<rp>(</rp><rt>あおぞら</rt><rp>)</rp></ruby> <ruby>光<rp>(</rp><rt>ひかり</rt><rp>)</rp></ruby></span> 后文。</p>',
+  );
+  const disabled = await renderEditorMarkdown(source, { contentConfig: { enableShokaAttrs: false } });
+  assert.match(disabled.html, /\[<ruby>.*<\/ruby>\]\{\.theme-blue\}/);
+});
+
 test('code fences protect literal syntax and preserve title, line marks and unknown languages', async () => {
   const { html } = await renderEditorMarkdown(
     [

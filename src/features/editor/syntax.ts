@@ -191,7 +191,10 @@ export const syntaxEntries: SyntaxEntry[] = [
     category: 'Shoka 文字',
     description: '为文字添加主题颜色或彩虹效果。',
     source: '[粉色文字]{.pink} [蓝色文字]{.blue} [彩虹文字]{.rainbow}',
-    notes: ['颜色支持 red、pink、orange、yellow、green、aqua、blue、purple、grey。仅添加类名不会创建新的自定义颜色。'],
+    notes: [
+      '颜色支持 red、pink、orange、yellow、green、aqua、blue、purple、grey。自定义颜色需要在样式表中定义对应的类。',
+      '用一对方括号包住多组注音，例如 [{青空^あおぞら} {光^ひかり}]{.blue}，文字和假名会一起变色。',
+    ],
   },
   {
     id: 'keyboard',

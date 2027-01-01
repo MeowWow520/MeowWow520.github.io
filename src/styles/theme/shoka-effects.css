@@ -209,6 +209,62 @@ spoiler-span:not(:defined)[data-fallback-revealed="true"],
   }
 }
 
+/* --- Custom Colors --- */
+/* --- MyGO!!!!! --- */
+.mygo-tomori {
+  color: #77bbdd;
+}
+.mygo-anon {
+  color: #ff8899;
+}
+.mygo-rana {
+  color: #77dd77;
+}
+.mygo-soyo {
+  color: #ffdd88;
+}
+.mygo-taki {
+  color: #624f56;
+}
+/* --- Ave Mujica --- */
+.avemujica-sakiko {
+  color: #7799cc;
+} /* 豊川 祥子 */
+.avemujica-umiri {
+  color: #335566;
+} /* 八幡 海鈴 */
+.avemujica-uika {
+  color: #bb9955;
+} /* 三角 初華 */
+.avemujica-nyamu {
+  color: #aa4477;
+} /* 祐天寺 にゃむ */
+.avemujica-mutsumi {
+  color: #779977;
+} /* 若葉 睦 */
+
+/* --- 上伊那ぼたん、酔へる姿は百合の花 --- */
+.kamina-botan {
+  color: #ff006e;
+} /* 上伊那 ぼたん */
+.kamina-ibuki {
+  color: #f9dbbd;
+} /* 砺波 いぶき */
+.kamina-kanade {
+  color: #5a189a;
+} /* 郡上 かなで */
+/* --- わたなれ --- */
+.watanare-renako {
+  color: #ef476f;
+} /* 甘織 れな子 */
+/* --- ぼっち・ざ・ろっく！ --- */
+.bocchi-ryo {
+  color: #3a86ff;
+} /* 山田 リョウ */
+.bocchi-hitori {
+  color: #ff8899;
+} /* 後藤 ひとり */
+
 /* --- Keyboard key style --- */
 .kbd,
 kbd {
