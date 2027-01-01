@@ -3,6 +3,8 @@ title: "舌尖上的MyGO | 成员们的味道"
 link: "mygoscent"
 language: "zh"
 primaryLanguage: "zh"
+opening:
+  indent: true
 date: "2026-12-30T20:00:00+09:00"
 description: "[TODO] 正在完成的文章"
 tags: [ "Mygo!!!!!", "Anime", "Yuri" ]

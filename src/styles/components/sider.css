@@ -203,6 +203,7 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
   color: hsl(var(--muted-foreground));
   font-size: 0.8125rem;
   line-height: 1.55;
+  white-space: pre-line;
   text-wrap: pretty;
   /* Bios are often slash-separated tags: break only at spaces so no tag splits, unless the text has none. */
   word-break: keep-all;
@@ -273,6 +274,24 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 /* Drawer: the halo reaches 4.5px past the avatar; inset it so its outer edge lines up with the content. */
 .home-info[data-variant="drawer"] .home-avatar {
   margin-inline-start: 4.5px;
+}
+
+/* Give the bio the full drawer width when it no longer fits beside the avatar. */
+@media (width <= 24rem) {
+  .home-info[data-variant="drawer"] .home-identity {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.375rem;
+  }
+
+  .home-info[data-variant="drawer"] .home-identity-text {
+    display: contents;
+  }
+
+  .home-info[data-variant="drawer"] :is(.home-description, .home-social) {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
 }
 
 /* Desktop: the stacked, centred Shoka profile. */
