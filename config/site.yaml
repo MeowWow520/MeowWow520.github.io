@@ -443,6 +443,18 @@ colophon:
       icon: ri:sparkling-2-fill
       label: AI 主笔
       description: 正文主要由 AI 起草，我负责挑选和改写。
+    ai-translate:
+      group: authorship
+      icon: ri:translate-2
+      label: AI 翻译
+      description: 本文由 AI 从中文原文全文翻译。
+      placement: [meta, banner, seal, card]
+    ai-co-translate:
+      group: authorship
+      icon: ri:sparkling-2-line
+      label: 人机合作翻译
+      description: 作者翻译了部分内容，AI 协助润色并补译其余部分。
+      placement: [meta, banner, seal, card]
     spoiler:
       group: notice
       icon: ri:eye-off-line
@@ -458,7 +470,6 @@ colophon:
     # ai-idea: { group: ai, icon: ri:lightbulb-flash-line, label: 构思, description: 和 AI 聊过选题与结构。 }
     # ai-polish: { group: ai, icon: ri:magic-line, label: 润色, description: AI 帮忙改过措辞和错字。 }
     # ai-code: { group: ai, icon: ri:code-s-slash-line, label: 代码, description: 示例代码有 AI 参与编写。 }
-    # ai-translate: { group: ai, icon: ri:translate-2, label: 翻译, description: 译文由 AI 初译，我校对过。 }
     # self-drawn: { group: art, icon: ri:brush-line, label: 自己画的, description: 文中插图是我自己画的。 }
     # photo: { group: art, icon: ri:camera-3-line, label: 自己拍的, description: 照片都是我自己拍的。 }
     # ai-art: { group: art, icon: ri:image-ai-line, label: AI 配图, description: 文中有 AI 生成或协作绘制的图。 }
@@ -752,7 +763,7 @@ bgm:
 # Christmas/Seasonal Features
 # =============================================================================
 christmas:
-  enabled: true # 总开关
+  enabled: false # 总开关
   features: # 各功能独立开关
     snowfall: true # 飘雪效果
     christmasColorScheme: true # 圣诞配色
