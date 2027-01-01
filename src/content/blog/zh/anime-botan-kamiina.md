@@ -3,6 +3,9 @@ title: "为什么上伊那牡丹透露出别具一格的魅魔气息"
 link: "anime-botan-kamiina"
 language: "zh"
 primaryLanguage: "zh"
+opening:
+  indent: true
+  dropCap: true
 date: "2026-04-15T19:00:00+08:00"
 updated: "2026-10-10T23:38:57+08:00"
 description: "本文通过分析意识个体上伊那牡丹在社会人际和交友处事上，如何通过自身行为习惯潜移默化地给自己塑造一个魅魔形象。并深入探讨在第三人物视角下，该个体如何感化外界人物并赢得别具一格的正向评价。"
@@ -31,7 +34,7 @@ Highball 含有气泡，类似于可口可乐。其中含有的以二氧化碳�
 <span style="color: #ff006e">上伊那牡丹</span>为什么专门吃<span style="color: #f9dbbd">砺波伊吹</span>？世界上千千万万的女人，为什么偏偏要品<span style="color: #f9dbbd">砺波伊吹</span>这块肉呢？这要从<span style="color: #f9dbbd">伊吹</span>神奇的体质谈起。
 
 > <span style="color: #f9dbbd">砺波伊吹</span>来自富山县。和牡丹就读同一所大学，是理工学部工业工学系三年级的学生。她是牡丹和朋友们所住宿舍的宿舍管理员。喜欢喝酒，但因为担心喝了后会打嗝，所以避免在公共场合饮酒。她和牡丹成为酒友后，两人关系变得非常要好，经常一起出去玩。<br>
-> 宿舍 住在2 02号室。
+> 宿舍  住在2  02号室。
 
 <span style="color: #f9dbbd">伊吹</span>这种独自喝酒独自生活的女孩子，与大众趋势上的女性结伴不同。我认为这种生活方式一定程度上符合<span style="color: #ff006e">上伊那牡丹</span>的 xp。粉发这个萌属性最近逐渐变为罪孽深重的代名词，先是“恋人不行”的粉发<span style="color: #ef476f">甘织玲奈子</span>，一己之力满足 5 个人的 xp<spoiler-span>（甚至连妈妈也不放过吗，玲奈子你这家伙）</spoiler-span>，成为后宫的一座大山。现在<span style="color: #ff006e">上伊那</span>又成为单一的一座山，在众多少女中专门扣最弯的那一个。回到正题，<span style="color: #f9dbbd">伊吹</span>成为猎物其实有迹可循。一方面<span style="color: #ff006e">上伊那</span>休学一年，独自在家没有人给她生活的能量，回归大学马上开始寻找猎物；另一方面，<span style="color: #ff006e">上伊那</span>偶遇中发现<span style="color: #f9dbbd">伊吹</span>喝酒时的孤独与落寞和自己过去一年的生活状态如出一辙。于是没有对其他女人下手，自身的魅魔体质加上自己略施小计，轻轻松松让<span style="color: #f9dbbd">伊吹</span>观看战败 CG。老前辈<span style="color: #3a86ff">山田凉</span>总结过：“少女乐队就是抽烟、喝酒、玩女人”。本作大概延续“<span style="color: #f9dbbd">伊吹</span>喝酒，<span style="color: #ff006e">上伊那</span>玩女人，<span style="color: #5a189a">奏</span>抽烟，最后<span style="color: #f9dbbd">伊吹</span>战败 CG 回味无穷”的行迹路线。<spoiler-span>（三角恋互相争夺女人，扣她的同时也不忘了扣这个何尝也不是另一种乐队）</spoiler-span>
 

@@ -3,6 +3,9 @@ title: "Why does Botan Kamiina exude such a unique, distinctive succubus aura?"
 link: "anime-botan-kamiina"
 language: "en"
 primaryLanguage: "zh"
+opening:
+  indent: true
+  dropCap: true
 date: "2026-04-15T19:00:00+08:00"
 updated: "2026-10-10T23:39:47+08:00"
 description: "English version for \"为什么上伊那牡丹透露出别具一格的魅魔气息\""

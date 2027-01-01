@@ -3,6 +3,9 @@ title: "舌尖上的 Ave Mujica | 丰川祥子的袜子并非茶叶"
 link: "sakissocksnottea"
 language: "zh"
 primaryLanguage: "zh"
+opening:
+  indent: true
+  dropCap: true
 date: "2026-09-25T23:00:00+08:00"
 updated: "2026-10-09T11:42:02+08:00"
 description: "本文将会从恋物癖以及袜子的外在特征下手，讨论为什么单一个体丰川祥子的袜子并不能作为茶叶成为人类引用的饮品。"
