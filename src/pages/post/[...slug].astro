@@ -34,6 +34,7 @@ import { getLocalEditorHref, getPostSourceFilename, getPostSourcePath, isPostSou
 import { getAdjacentSeriesPosts } from '@lib/content/posts';
 import { toPostRef } from '@lib/content/transforms';
 import { formatForSeo } from '@lib/date';
+import { openingMode } from '@lib/markdown/article-opening';
 import { encodeSlug } from '@lib/route';
 import { getOgImageUrl } from '@lib/seo/og-image';
 import { Icon } from 'astro-icon/components';
@@ -66,7 +67,8 @@ if (!current) throw new Error(`Missing post version: ${postId}`);
 const alternatives = getArticleLanguageLinks(versions, current);
 const canonicalFor = (route: string) => new URL(`/post/${encodeSlug(route)}/`, Astro.site).href;
 const canonicalUrl = canonicalFor(current.route);
-const { Content } = await render(post);
+// Read the optional presentation hint without changing the collection schema.
+const { Content, remarkPluginFrontmatter } = await render(post);
 const adjacent = await getAdjacentSeriesPosts(post, locale);
 const prevPost = adjacent.prevPost ? toPostRef(adjacent.prevPost) : null;
 const nextPost = adjacent.nextPost ? toPostRef(adjacent.nextPost) : null;
@@ -153,7 +155,7 @@ const bannerMarks = colophonItemsAt(colophonItems, 'banner');
 const sealMarks = colophonItemsAt(colophonItems, 'seal');
 const postSourcePath = getPostSourcePath(localizedPath(`/post/${encodeSlug(current.route)}`, locale));
 const postEditorHref = isOpenInEditorAvailable(postActionsConfig, editorConfig.enabled, import.meta.env.DEV)
-  ? `${localizedPath('/editor/')}?from=${encodeURIComponent(postSourcePath)}`
+  ? `${localizedPath('/editor/')}?from=${encodeURIComponent(postSourcePath)}&fromLang=${encodeURIComponent(current.language)}`
   : undefined;
 const localEditors =
   import.meta.env.DEV && devConfig.localProjectPath && postRelativePath
@@ -264,7 +266,7 @@ if (post.data.description) {
         data-pagefind-body={current.isPrimary ? '' : undefined}
         data-pagefind-ignore={current.isPrimary ? undefined : 'all'}
       >
-        <CustomContent Content={Content} />
+        <CustomContent Content={Content} opening={openingMode(remarkPluginFrontmatter.opening)} />
       </article>
       {sealMarks.length > 0 && <ColophonSeal items={sealMarks} date={post.data.date} locale={locale} />}
       <PostPagination prevPost={prevPost} nextPost={nextPost} locale={locale} />

@@ -1,0 +1,75 @@
+.prose .custom-content p[data-opening-paragraph="indent"] {
+  text-indent: 2em;
+
+  /* Inline-block badges and keys would otherwise indent their own text a second time. */
+  :is(.label, .kbd, kbd, .katex) {
+    text-indent: 0;
+  }
+
+  &:lang(ja),
+  &:lang(ko) {
+    text-indent: 1em;
+  }
+
+  &:lang(en) {
+    text-indent: 4ch;
+  }
+}
+
+.prose .custom-content p[data-opening-paragraph="drop"] {
+  /* Keep the float inside its own paragraph. */
+  display: flow-root;
+  text-indent: 0;
+
+  [data-initial] {
+    float: inline-start;
+    margin-inline-end: 0.1em;
+    font-size: 1.7lh;
+    line-height: 1.08;
+  }
+
+  /* Trim the unused half of a full-width opening bracket without clipping the ink. */
+  [data-initial="bracket"] {
+    hanging-punctuation: none;
+    text-spacing-trim: trim-start;
+
+    @supports not (text-spacing-trim: trim-start) {
+      font-feature-settings: "halt";
+    }
+
+    margin-inline-end: 0.08em;
+  }
+
+  [data-initial="quote"] {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.2lh;
+    line-height: 0.86;
+    margin-inline-end: 0.05em;
+  }
+
+  [data-initial="latin"] {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.15lh;
+    line-height: 0.88;
+    margin-inline-end: 0.06em;
+  }
+
+  [data-initial="ruby"] {
+    font-size: 1.22lh;
+    /* Ruby can overhang padding. Reserve space for the reading inside the float. */
+    border-block-start: 0.13em solid transparent;
+    line-height: 1.12;
+    padding-inline: 0.08em;
+
+    rt {
+      font-size: 0.35em;
+      line-height: 1.1;
+    }
+  }
+
+  a [data-initial] {
+    text-decoration: underline;
+    text-decoration-thickness: 0.035em;
+    text-underline-offset: 0.08em;
+  }
+}

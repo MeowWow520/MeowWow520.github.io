@@ -35,7 +35,11 @@ function editFrontmatter(source: string, edit: (document: Document) => void): st
 
 export function updateEditorProperty(source: string, key: string, value: unknown): string {
   return editFrontmatter(source, (document) => {
-    if (value === undefined || value === '') document.delete(key);
+    if (key === 'opening.indent' || key === 'opening.dropCap') {
+      const opening = document.get('opening', true);
+      if (opening !== undefined && !isMap(opening)) throw new Error('请先在源码中将 opening 改为 YAML 键值对');
+      document.setIn(key.split('.'), value);
+    } else if (value === undefined || value === '') document.delete(key);
     else document.set(key, value);
   });
 }

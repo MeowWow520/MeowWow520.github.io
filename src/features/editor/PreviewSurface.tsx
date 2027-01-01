@@ -7,6 +7,7 @@ import ImageLightbox from '@components/markdown/ImageLightbox';
 import type { ContentConfig } from '@constants/content-config';
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { enhanceImages } from '@lib/image-enhancer';
+import { applyArticleOpening, openingMode } from '@lib/markdown/article-opening';
 import DOMPurify from 'dompurify';
 import { useEffect, useRef, useState } from 'react';
 import { createEditorRenderer } from './browser-worker';
@@ -16,9 +17,11 @@ import { enhanceEditorPreview } from './preview-enhance';
 interface Props {
   config: ContentConfig;
   author: string;
+  defaultLocale: string;
 }
 interface Preview {
   html: string;
+  language?: string;
   data: Record<string, unknown>;
   headings: { depth: number; slug: string; text: string }[];
   mode: 'body' | 'article';
@@ -43,7 +46,7 @@ function sanitizePreviewHtml(html: string): string {
   });
 }
 
-export default function PreviewSurface({ config, author }: Props) {
+export default function PreviewSurface({ config, author, defaultLocale }: Props) {
   const [preview, setPreview] = useState<Preview>({ html: '', data: {}, headings: [], mode: 'body', version: 0 });
   const [error, setError] = useState('');
   const widePreview = useMediaQuery('(min-width: 960px)');
@@ -82,6 +85,7 @@ export default function PreviewSurface({ config, author }: Props) {
         setPreview({
           html,
           data: parsed.data,
+          language: typeof parsed.data.language === 'string' ? parsed.data.language : message.language,
           headings: result.headings,
           mode: message.mode === 'article' ? 'article' : 'body',
           version,
@@ -109,6 +113,11 @@ export default function PreviewSurface({ config, author }: Props) {
     if (!preview.version) return;
     const node = container.current;
     if (!node) return;
+    let stopOpening = applyArticleOpening(node);
+    const onDecrypt = () => {
+      stopOpening = applyArticleOpening(node);
+    };
+    document.addEventListener('content:decrypted', onDecrypt);
     node.dataset.editorOgEndpoint = endpoint.current;
     const cleanup = enhanceEditorPreview(node);
     const cleanupImages = enhanceImages(node);
@@ -124,11 +133,14 @@ export default function PreviewSurface({ config, author }: Props) {
     return () => {
       cleanup();
       cleanupImages();
+      document.removeEventListener('content:decrypted', onDecrypt);
+      stopOpening?.();
       resize.disconnect();
     };
   }, [preview.version, error]);
 
   const { data } = preview;
+  const opening = openingMode(data.opening);
   const title = typeof data.title === 'string' ? data.title : '未命名文章';
   const tags = Array.isArray(data.tags) ? data.tags.filter((value): value is string => typeof value === 'string') : [];
   const categories = Array.isArray(data.categories)
@@ -185,9 +197,14 @@ export default function PreviewSurface({ config, author }: Props) {
                 {typeof data.description === 'string' && <div className="editor-article-summary">{data.description}</div>}
               </div>
             )}
-            <div className="prose dark:prose-invert">
-              {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Markdown is sanitized with DOMPurify before this DOM boundary. */}
-              <div ref={container} className="custom-content" dangerouslySetInnerHTML={{ __html: preview.html }} />
+            <div className="prose dark:prose-invert" lang={opening ? preview.language || defaultLocale : undefined}>
+              <div
+                ref={container}
+                data-opening={opening}
+                className="custom-content"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: Markdown is sanitized with DOMPurify before this DOM boundary.
+                dangerouslySetInnerHTML={{ __html: preview.html }}
+              />
             </div>
           </article>
         </main>

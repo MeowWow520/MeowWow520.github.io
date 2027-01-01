@@ -10,6 +10,7 @@ import { getLocaleFromUrl, t } from '@/i18n';
 interface Props {
   Content?: AstroComponentFactory;
   config?: Partial<ContentConfig>;
+  opening?: 'drop' | 'indent';
 }
 
 const { Content, config = {} } = Astro.props;
@@ -19,6 +20,7 @@ const spoilerRevealLabel = t(getLocaleFromUrl(Astro.url.pathname), 'content.reve
 
 <div
   class:list={['custom-content motion-reveal-lively', { 'relative z-5': christmasConfig.enabled && christmasConfig.features.snowfall }]}
+  data-opening={Astro.props.opening}
   data-config={JSON.stringify(finalConfig)}
   data-spoiler-reveal-label={spoilerRevealLabel}
 >
@@ -40,22 +42,28 @@ const spoilerRevealLabel = t(getLocaleFromUrl(Astro.url.pathname), 'content.reve
 {finalConfig.enableTweetEmbed && <EmbedHydrator client:load />}
 
 <script>
+  import { applyArticleOpening } from '@lib/markdown/article-opening';
   import { getScrollBehavior } from '@lib/motion-level';
   import { enhanceImages } from '@lib/image-enhancer';
   import { observeInlineDemos } from '@lib/inline-demos';
   import { enhanceLinkPreviews } from '@lib/link-preview-enhancer';
   import { enhanceSpoilers } from '@lib/spoiler-enhancer';
 
+  let stopOpening: (() => void) | undefined;
   let stopDemos: (() => void) | undefined;
   document.addEventListener('astro:before-swap', () => {
+    stopOpening?.();
+    stopOpening = undefined;
     stopDemos?.();
     stopDemos = undefined;
   });
 
   // Content enhancement script - handles non-React enhancements
   function enhanceContent() {
-    const contentContainer = document.querySelector('.custom-content');
+    const contentContainer = document.querySelector<HTMLElement>('.custom-content');
     if (!contentContainer) return;
+
+    stopOpening = applyArticleOpening(contentContainer);
 
     // Keep this outside the general enhancement guard so a transient module-load
     // failure can retry without registering the other handlers again.

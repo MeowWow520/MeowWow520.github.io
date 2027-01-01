@@ -12,10 +12,17 @@ export function parseImportSource(value: string | null, origin: string): string 
   return url.pathname;
 }
 
+// The source URL identifies a route, which need not include the article's language.
+export function importLanguage(href: string): string | undefined {
+  const language = new URL(href).searchParams.get('fromLang');
+  return language && /^(zh|ja|en|ko)$/.test(language) ? language : undefined;
+}
+
 /** The URL without the import parameter, so a reload does not import again. */
 export function withoutImportParam(href: string): string {
   const url = new URL(href);
   url.searchParams.delete(IMPORT_PARAM);
+  url.searchParams.delete('fromLang');
   return `${url.pathname}${url.search}${url.hash}`;
 }
 

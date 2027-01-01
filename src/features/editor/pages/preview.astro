@@ -2,6 +2,7 @@
 import { defaultContentConfig } from '@constants/content-config';
 import { siteConfig } from '@constants/site-config';
 import BootScripts from '@layouts/BootScripts.astro';
+import { defaultLocale } from '@/i18n/config';
 import PreviewSurface from '../PreviewSurface';
 import '@styles/index.css';
 import '../editor.css';
@@ -17,5 +18,5 @@ import '../editor.css';
     <link rel="stylesheet" href="/katex/katex.min.css" />
     <BootScripts />
   </head>
-  <body class="editor-preview-page"><PreviewSurface client:only="react" config={defaultContentConfig} author={siteConfig.name} /></body>
+  <body class="editor-preview-page"><PreviewSurface client:only="react" defaultLocale={defaultLocale} config={defaultContentConfig} author={siteConfig.name} /></body>
 </html>

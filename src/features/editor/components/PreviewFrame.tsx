@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   source: string;
+  language?: string;
   mode?: 'body' | 'article';
   example?: boolean;
   ogEndpoint?: string;
 }
 
-export default function PreviewFrame({ source, mode = 'body', example = false, ogEndpoint }: Props) {
+export default function PreviewFrame({ source, language, mode = 'body', example = false, ogEndpoint }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -35,6 +36,7 @@ export default function PreviewFrame({ source, mode = 'body', example = false, o
         {
           type: 'koharu-preview-source',
           source,
+          language,
           mode,
           ogEndpoint,
           version: ++version.current,
@@ -50,7 +52,7 @@ export default function PreviewFrame({ source, mode = 'body', example = false, o
       window.clearTimeout(timer);
       observer.disconnect();
     };
-  }, [ready, source, mode, example, ogEndpoint]);
+  }, [ready, source, language, mode, example, ogEndpoint]);
 
   return (
     <div className={`editor-preview-frame ${example ? 'editor-example' : ''}`}>

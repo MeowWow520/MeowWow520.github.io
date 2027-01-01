@@ -56,3 +56,17 @@ test('editing unrelated properties retains block-scalar trailing spaces and all 
     if (newline === '\r\n') assert.ok(!/(?<!\r)\n/.test(changed));
   }
 });
+
+test('opening switches edit only one nested boolean and keep comments, unknown keys and body', () => {
+  const source = '---\nopening:\n  indent: true # keep\n  custom: 42\n---\n\n{星^ほし}の光。';
+  const both = updateEditorProperty(source, 'opening.dropCap', true);
+  assert.match(both, /indent: true # keep/);
+  assert.deepEqual(parseEditorDocument(both).data.opening, { indent: true, dropCap: true, custom: 42 });
+  const restored = updateEditorProperty(both, 'opening.dropCap', false);
+  assert.deepEqual(parseEditorDocument(restored).data.opening, { indent: true, dropCap: false, custom: 42 });
+  assert.equal(parseEditorDocument(restored).body, parseEditorDocument(source).body);
+  assert.deepEqual(parseEditorDocument(updateEditorProperty('Body', 'opening.indent', true)).data, {
+    opening: { indent: true },
+  });
+  assert.throws(() => updateEditorProperty('---\nopening: wrong\n---\nBody', 'opening.indent', true), /opening/);
+});

@@ -58,6 +58,7 @@ export function EncryptedPost({ element, sanitizeHtml }: EncryptedPostProps) {
 
     element.innerHTML = decryptedRef.current;
     decryptedRef.current = null;
+    if (element.parentElement?.dataset.opening) element.dataset.decryptedPost = '';
     element.classList.remove('encrypted-post');
     element.removeAttribute('data-cipher');
     element.removeAttribute('data-iv');

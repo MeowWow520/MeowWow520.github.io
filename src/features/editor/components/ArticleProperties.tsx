@@ -1,4 +1,5 @@
 import { Switch } from '@components/ui/switch';
+import { readOpening } from '@lib/markdown/article-opening';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   colophonEntries,
@@ -168,6 +169,7 @@ const toggles = {
 
 export default function ArticleProperties({ data, error, colophon, onChange, onListChange }: Props) {
   const fieldId = useId();
+  const opening = readOpening(data.opening);
   const textField = (key: keyof typeof textFields) => (
     <label key={key} className="editor-field">
       <span>{textFields[key].label}</span>
@@ -197,6 +199,30 @@ export default function ArticleProperties({ data, error, colophon, onChange, onL
       {colophon.length > 0 && (
         <ColophonProperty value={data.colophon} groups={colophon} onEdit={(edit) => onListChange('colophon', edit)} />
       )}
+      <fieldset className="editor-toggle-group" aria-label="段落排版">
+        <div className="editor-toggle">
+          <label htmlFor={`${fieldId}-indent`}>
+            <strong>首行缩进</strong>
+            <small>{opening.dropCap ? '下沉开启时，未下沉的段落自动缩进' : '按文章语言缩进每个正文段落的首行'}</small>
+          </label>
+          <Switch
+            id={`${fieldId}-indent`}
+            checked={opening.indent}
+            onCheckedChange={(checked) => onChange('opening.indent', checked)}
+          />
+        </div>
+        <div className="editor-toggle">
+          <label htmlFor={`${fieldId}-dropCap`}>
+            <strong>首字下沉</strong>
+            <small>首段超过三行时首字下沉两行，其余段落自动缩进</small>
+          </label>
+          <Switch
+            id={`${fieldId}-dropCap`}
+            checked={opening.dropCap}
+            onCheckedChange={(checked) => onChange('opening.dropCap', checked)}
+          />
+        </div>
+      </fieldset>
       <div className="editor-toggle-group">
         {(Object.keys(toggles) as (keyof typeof toggles)[]).map((key) => (
           <div key={key} className="editor-toggle">

@@ -4,6 +4,7 @@ import {
   fetchMarkdownSource,
   findImportedDraft,
   importFilename,
+  importLanguage,
   MAX_MARKDOWN_BYTES,
   parseImportSource,
   withoutImportParam,
@@ -36,6 +37,13 @@ test('only same-origin paths to .md files are importable', () => {
 test('the import parameter is removed without touching other state in the URL', () => {
   assert.equal(withoutImportParam(`${origin}/editor?from=%2Fpost%2Fa.md`), '/editor');
   assert.equal(withoutImportParam(`${origin}/editor/?a=1&from=%2Fpost%2Fa.md#top`), '/editor/?a=1#top');
+});
+
+test('import language follows the article, independent of the UI locale', () => {
+  const href = `${origin}/en/editor?from=%2Fen%2Fpost%2Fa.md&fromLang=ko`;
+  assert.equal(importLanguage(href), 'ko');
+  assert.equal(withoutImportParam(href), '/en/editor');
+  assert.equal(importLanguage(`${origin}/editor?fromLang=invalid`), undefined);
 });
 
 test('re-imports find the most recently edited copy of the same source', () => {

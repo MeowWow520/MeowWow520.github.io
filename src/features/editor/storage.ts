@@ -6,6 +6,7 @@ export interface EditorDraft {
   filename?: string;
   /** Same-origin `.md` path the draft was copied from, used to offer the existing copy on re-import. */
   importedFrom?: string;
+  importedLanguage?: string;
 }
 
 export type DraftSummary = Omit<EditorDraft, 'source'>;

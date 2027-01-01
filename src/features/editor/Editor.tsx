@@ -27,6 +27,7 @@ import {
   findImportedDraft,
   IMPORT_PARAM,
   importFilename,
+  importLanguage,
   MAX_MARKDOWN_BYTES,
   parseImportSource,
   withoutImportParam,
@@ -79,6 +80,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
   const [importOffer, setImportOffer] = useState<{ path: string; draft: DraftSummary } | null>(null);
   const [importFailure, setImportFailure] = useState<{ path: string; message: string } | null>(null);
   const [importing, setImporting] = useState(false);
+  const sourceLanguage = useRef<string | undefined>(undefined);
   const importFromBlog = useRef<(path: string) => Promise<void>>(async () => {});
   const pendingSave = useRef<{ requestId: string; draftId: string; postId: string; source: string } | null>(null);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -110,6 +112,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
     setInitialized(true);
     const requested = new URL(location.href).searchParams.get(IMPORT_PARAM);
     if (requested !== null) {
+      sourceLanguage.current = importLanguage(location.href);
       history.replaceState(history.state, '', withoutImportParam(location.href));
       const path = parseImportSource(requested, location.origin);
       let existing: DraftSummary | null = null;
@@ -308,7 +311,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
     setStatus('正在从博客导入原文…');
     try {
       const source = await fetchMarkdownSource(path);
-      const imported = createDraft(source, importFilename(path), path);
+      const imported = { ...createDraft(source, importFilename(path), path), importedLanguage: sourceLanguage.current };
       if (current.current === starterDraft.current) {
         // A first visit's blank starter was never edited; replace it rather than leave an empty draft behind.
         try {
@@ -333,7 +336,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
       setError('之前导入的草稿不存在或已损坏，可以重新导入。');
       return;
     }
-    activate(value);
+    activate({ ...value, importedLanguage: sourceLanguage.current ?? value.importedLanguage });
     setStatus('已打开之前导入的草稿');
   };
   const insert = (source: string) => {
@@ -607,7 +610,14 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
               ]}
             />
           </div>
-          {previewMounted && <PreviewFrame source={draft.source} mode={mode} ogEndpoint={previewEndpoint} />}
+          {previewMounted && (
+            <PreviewFrame
+              source={draft.source}
+              language={draft.importedLanguage ?? draft.filename?.match(/^(zh|ja|en|ko)\//)?.[1]}
+              mode={mode}
+              ogEndpoint={previewEndpoint}
+            />
+          )}
         </section>
       </div>
       <footer className="editor-status">
