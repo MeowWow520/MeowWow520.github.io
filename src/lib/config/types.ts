@@ -640,7 +640,7 @@ export interface AudioTrack {
   cover?: string;
   /** Alias used by Meting. */
   pic?: string;
-  /** Public LRC URL, site path or inline timestamped text. */
+  /** Public lyric URL, site path or inline text (LRC, TTML, YRC or plain QRC). */
   lrc?: string;
 }
 

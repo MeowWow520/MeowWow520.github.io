@@ -18,6 +18,7 @@
 @import "./theme/shoka-links.css";
 @import "./theme/shoka-media.css";
 @import "./theme/shoka-player-shared.css";
+@import "./theme/player-lyrics.css";
 @import "./theme/shoka-audio-player.css";
 @import "./theme/encrypted-block.css";
 @import "./components/wave.css";

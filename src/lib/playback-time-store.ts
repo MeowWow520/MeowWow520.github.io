@@ -7,7 +7,7 @@
  * imperative `subscribe()` for DOM-level updates.
  */
 
-export function createPlaybackTimeStore() {
+export function createPlaybackTimeStore(readMediaTime?: () => number | undefined) {
   let currentTime = 0;
   let duration = 0;
   const listeners = new Set<() => void>();
@@ -36,6 +36,8 @@ export function createPlaybackTimeStore() {
         listeners.delete(listener);
       };
     },
+    // Only visible, time-synced consumers sample between native timeupdate events.
+    getFrameTime: () => readMediaTime?.() ?? currentTime,
     getCurrentTime: () => currentTime,
     getDuration: () => duration,
     getProgress: () => (duration > 0 ? (currentTime / duration) * 100 : 0),

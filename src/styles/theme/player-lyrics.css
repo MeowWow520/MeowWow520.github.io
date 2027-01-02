@@ -1,0 +1,93 @@
+.audio-player-lrc {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  margin-top: 0.8em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 19% 81%, transparent);
+}
+
+.audio-player-lrc-inner {
+  position: relative;
+}
+
+.audio-player-lrc p {
+  position: relative;
+  margin: 0;
+  padding: 0.32em 0.25em;
+  min-height: 32px;
+  font-size: 1.03em;
+  line-height: 1.4;
+  font-weight: 650;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--player-muted-fg);
+  opacity: 0.62;
+  transform-origin: left center;
+}
+
+.audio-player-lrc p.current:not(.elapsed) {
+  color: var(--player-highlight);
+  opacity: 1;
+}
+
+.lyric-translation {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--player-muted-fg);
+}
+
+.lyric-word {
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  vertical-align: baseline;
+}
+
+@supports (background-clip: text) and (color: color-mix(in srgb, red, blue)) {
+  @media (forced-colors: none) {
+    .audio-player-lrc .current:not(.elapsed) .lyric-word {
+      --sweep: -20%;
+      color: transparent;
+      background-image: linear-gradient(
+        to right,
+        var(--player-highlight) var(--sweep),
+        color-mix(in srgb, var(--player-fg) 65%, transparent) calc(var(--sweep) + 20%)
+      );
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-motion="lively"], [data-motion="subtle"]) .audio-player-lrc-inner {
+    transition: transform 350ms cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  html:is([data-motion="lively"], [data-motion="subtle"]) .audio-player-lrc p {
+    transition:
+      opacity 300ms ease,
+      transform 350ms var(--ease-out-quart),
+      color 250ms ease;
+  }
+
+  html:is([data-motion="lively"], [data-motion="subtle"]) .audio-player-lrc p:not(.current) {
+    transform: scale(0.94);
+  }
+
+  html[data-motion="lively"] .lyric-word {
+    transform: translateY(calc(-0.1em * var(--emphasis, 0))) scale(calc(1 + 0.045 * var(--emphasis, 0)));
+    text-shadow: 0 0 0.55em hsl(var(--primary) / calc(0.42 * var(--emphasis, 0)));
+  }
+}
+
+@media (max-width: 600px) {
+  .audio-player-lrc p {
+    text-align: center;
+    transform-origin: center;
+  }
+}

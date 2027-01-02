@@ -31,3 +31,12 @@ test('Shoka audio keeps direct track fields, groups and inline LRC in an escaped
   assert.equal(groups[0].list[1], '/next.wav');
   assert.equal(groups[1].list[0].lrc, 'https://media.example/test.lrc');
 });
+
+test('inline timed words survive the Markdown to player data boundary', () => {
+  const lyrics = '[00:00]<00:00>First <00:01>second<00:02>';
+  const html = preprocessShokaSyntax(
+    ['{% media audio %}', '- url: /example.wav', '  lrc: |', `    ${lyrics}`, '{% endmedia %}'].join('\n'),
+  );
+  assert.doesNotMatch(html, /<00:/);
+  assert.match(html, /&lt;00:01&gt;second/);
+});

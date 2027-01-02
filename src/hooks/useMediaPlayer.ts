@@ -48,7 +48,7 @@ export function useMediaPlayer<T>({ tracks, getUrl, getElement }: UseMediaPlayer
   const getUrlRef = useRef(getUrl);
   const getElementRef = useRef(getElement);
   const loadAndPlayRef = useRef<(index: number) => void>(() => {});
-  const [timeStore] = useState(() => createPlaybackTimeStore());
+  const [timeStore] = useState(() => createPlaybackTimeStore(() => getElementRef.current()?.currentTime));
 
   const [state, setState] = useState<MediaPlayerState>({
     playing: false,

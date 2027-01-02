@@ -67,44 +67,6 @@
   white-space: nowrap;
 }
 
-.audio-player-lrc {
-  margin-top: 0.8em;
-  height: 132px;
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-  mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
-}
-
-.audio-player-lrc-inner {
-  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.audio-player-lrc p {
-  margin: 0;
-  height: 32px;
-  line-height: 32px;
-  font-size: 0.95em;
-  color: var(--player-muted-fg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: left;
-  opacity: 1;
-  transform: scale(0.95);
-  transform-origin: left center;
-  transition: all 0.4s ease;
-}
-
-.audio-player-lrc p.current {
-  color: var(--player-highlight);
-  font-weight: 700;
-  opacity: 1;
-  transform: scale(1.05) translateX(4px);
-  text-shadow: 0 0 20px hsl(var(--primary) / 0.3);
-}
-
 /* =============================================================================
  * Controls
  * ============================================================================= */
@@ -413,11 +375,6 @@
     padding-right: 0;
     align-items: center;
     width: 100%;
-  }
-
-  .audio-player-lrc p {
-    text-align: center;
-    transform-origin: center center;
   }
 
   .audio-player-controls {

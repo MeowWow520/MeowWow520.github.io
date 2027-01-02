@@ -15,7 +15,6 @@ import { MediaControls } from '@components/markdown/shared/MediaControls';
 import { FloatingFocusManager, useDismiss, useFloating, useInteractions, useRole } from '@floating-ui/react';
 import { useAudioPlayer } from '@hooks/useAudioPlayer';
 import { useIsMounted } from '@hooks/useIsMounted';
-import { useMediaQuery } from '@hooks/useMediaQuery';
 import { useMotionLevel } from '@hooks/useMotionLevel';
 import { useTranslation } from '@hooks/useTranslation';
 import { Icon } from '@iconify/react';
@@ -39,7 +38,6 @@ export default function GlobalBGMPlayer({ audioGroups, metingApi }: GlobalBGMPla
   const panelOpen = useStore($bgmPanelOpen);
   const isDrawerOpen = useStore($isDrawerOpen);
   const isAnyModalOpen = useStore($isAnyModalOpen);
-  const isMobilePlayer = useMediaQuery('(max-width: 600px)');
   const motionDisabled = useMotionLevel() === 'reduced';
 
   const [tracks, setTracks] = useState<MetingSong[]>([]);
@@ -185,14 +183,7 @@ export default function GlobalBGMPlayer({ audioGroups, metingApi }: GlobalBGMPla
 
     return (
       <div className="audio-player not-prose bgm-panel-player bgm-panel-ready">
-        <PlayerPreview
-          track={currentTrack}
-          playing={player.state.playing}
-          timeStore={player.timeStore}
-          lrcLineHeight={28}
-          lrcContainerHeight={isMobilePlayer ? 168 : 140}
-          reserveLyrics
-        />
+        <PlayerPreview track={currentTrack} playing={player.state.playing} timeStore={player.timeStore} reserveLyrics />
         <MediaControls
           playing={player.state.playing}
           loading={player.state.loading}

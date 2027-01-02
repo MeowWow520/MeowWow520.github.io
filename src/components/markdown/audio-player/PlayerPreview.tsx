@@ -2,34 +2,26 @@
  * PlayerPreview — vinyl disc with tonearm (left) + song info + centered lyrics (right).
  */
 
-import { usePlaybackLrcIndex } from '@hooks/usePlaybackTime';
+import { parseLyrics } from '@lib/lyrics';
 import type { MetingSong } from '@lib/meting';
 import { resolveMusicCover } from '@lib/music-cover';
 import type { PlaybackTimeStore } from '@lib/playback-time-store';
 import { cn } from '@lib/utils';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { parseLrc } from './LrcParser';
+import { PlayerLyrics } from './PlayerLyrics';
 
 interface PlayerPreviewProps {
   track: MetingSong | null;
   playing: boolean;
   timeStore: PlaybackTimeStore;
-  /** Line height in px — must match CSS `.audio-player-lrc p` height. @default 32 */
-  lrcLineHeight?: number;
-  /** Container height in px — must match CSS `.audio-player-lrc` height. @default 132 */
-  lrcContainerHeight?: number;
   /** Keep the lyrics slot while fetching, so floating players don't shift their controls. */
   reserveLyrics?: boolean;
 }
 
-/** Default line height and container height (match CSS values) */
-const DEFAULT_LRC_LINE_HEIGHT = 32;
-const DEFAULT_LRC_CONTAINER_HEIGHT = 132;
-
-/** Resolve LRC: if it's a URL, fetch it; otherwise use as-is. */
-function useLrcText(lrcSource: string | undefined): string {
+/** Resolve lyrics: if it's a URL, fetch it; otherwise use as-is. */
+function useLyricText(lyricSource: string | undefined): string {
   const [loaded, setLoaded] = useState({ url: '', text: '' });
-  const source = lrcSource?.trim() ?? '';
+  const source = typeof lyricSource === 'string' ? lyricSource.trim() : '';
   const url = /^(https?:\/\/|\/(?!\/))/i.test(source) ? source : '';
 
   useEffect(() => {
@@ -53,8 +45,6 @@ export const PlayerPreview = memo(function PlayerPreview({
   track,
   playing,
   timeStore,
-  lrcLineHeight = DEFAULT_LRC_LINE_HEIGHT,
-  lrcContainerHeight = DEFAULT_LRC_CONTAINER_HEIGHT,
   reserveLyrics = false,
 }: PlayerPreviewProps) {
   const source = track?.pic ?? '';
@@ -67,11 +57,8 @@ export const PlayerPreview = memo(function PlayerPreview({
     });
     return () => controller.abort();
   }, [source]);
-  const lrcText = useLrcText(track?.lrc);
-  const lrcLines = useMemo(() => parseLrc(lrcText), [lrcText]);
-  const currentLrcIndex = usePlaybackLrcIndex(timeStore, lrcLines);
-
-  const lrcCenterOffset = (lrcContainerHeight - lrcLineHeight) / 2;
+  const lyricText = useLyricText(track?.lrc);
+  const lines = useMemo(() => parseLyrics(lyricText), [lyricText]);
 
   return (
     <div className="audio-player-preview">
@@ -109,23 +96,7 @@ export const PlayerPreview = memo(function PlayerPreview({
           {track?.artist || ''}
         </div>
 
-        {/* Lyrics area — current line centered vertically */}
-        {(reserveLyrics || lrcLines.length > 0) && (
-          <div className="audio-player-lrc">
-            <div
-              className="audio-player-lrc-inner"
-              style={{
-                transform: `translateY(${lrcCenterOffset - Math.max(0, currentLrcIndex) * lrcLineHeight}px)`,
-              }}
-            >
-              {lrcLines.map((line, i) => (
-                <p key={`${line.time}-${i}`} className={cn(i === currentLrcIndex && 'current')}>
-                  {line.text || '\u00A0'}
-                </p>
-              ))}
-            </div>
-          </div>
-        )}
+        {(reserveLyrics || lines.length > 0) && <PlayerLyrics lines={lines} playing={playing} timeStore={timeStore} />}
       </div>
     </div>
   );

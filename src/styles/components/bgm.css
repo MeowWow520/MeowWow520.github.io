@@ -195,16 +195,15 @@
   min-height: 1.5em;
 }
 
-/* Lyrics — 5 lines visible (5 × 28px) */
+/* Reserve the same space while captions load or wrap. */
 .bgm-panel .audio-player-lrc {
   margin-top: -0.5em;
   height: 140px;
 }
 
 .bgm-panel .audio-player-lrc p {
-  font-size: 0.85em;
-  height: 28px;
-  line-height: 28px;
+  font-size: 1em;
+  min-height: 28px;
 }
 
 /* ── Controls: compact spacing ── */

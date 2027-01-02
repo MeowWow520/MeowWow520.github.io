@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { parseLrc } from '../components/markdown/audio-player/LrcParser';
+import { findLyricIndex, parseLyrics, wordProgress } from './lyrics';
+import { parseClock } from './lyrics/ttml';
 import { fetchMeting, type MetingSong, resolvePlaylist } from './meting';
 
 const song: MetingSong = {
@@ -117,13 +118,13 @@ test('mixed lists preserve order and skip invalid entries without dropping direc
 });
 
 test('LRC handles repeated timestamps, offsets, BOM, fractions and line breaks', () => {
-  assert.deepEqual(parseLrc('\uFEFF[ar:Test]\r\n[00:03.2500][00:01.5]Cue\r\n[offset:+250]\n[00:02.25]'), [
+  assert.deepEqual(parseLyrics('\uFEFF[ar:Test]\r\n[00:03.2500][00:01.5]Cue\r\n[offset:+250]\n[00:02.25]'), [
     { time: 1.25, text: 'Cue' },
     { time: 2, text: '' },
     { time: 3, text: 'Cue' },
   ]);
-  assert.deepEqual(parseLrc('[offset:-1000]\n[01:00]Start'), [{ time: 61, text: 'Start' }]);
-  assert.deepEqual(parseLrc('invalid'), []);
+  assert.deepEqual(parseLyrics('[offset:-1000]\n[01:00]Start'), [{ time: 61, text: 'Start' }]);
+  assert.deepEqual(parseLyrics('invalid'), []);
 });
 
 test('an unavailable platform cannot discard a working direct track', async (t) => {
@@ -134,4 +135,74 @@ test('an unavailable platform cannot discard a working direct track', async (t) 
     tracks.map((track) => track.url),
     ['/track.wav'],
   );
+});
+
+test('enhanced LRC preserves spacing, repeated lines, exact ends and translated captions', () => {
+  const lines = parseLyrics('[offset:+250]\n[00:01][00:08]译文\n[00:01][00:08]<00:01>Test <00:01.50>one<00:02>\n[00:04]Next');
+  assert.deepEqual(lines[0], {
+    time: 0.75,
+    text: 'Test one',
+    end: 1.75,
+    translation: '译文',
+    words: [
+      { text: 'Test ', start: 0.75, end: 1.25 },
+      { text: 'one', start: 1.25, end: 1.75 },
+    ],
+  });
+  assert.equal(lines[2].words?.[1].start, 8.25);
+  assert.equal(lines[2].translation, '译文');
+  assert.equal(parseLyrics('<00:02>Test <00:03>line')[0].words?.[1].start, 3);
+  assert.deepEqual(lines[1], { time: 3.75, text: 'Next' });
+});
+
+test('inline word boundaries, missing end times and plain translations', () => {
+  const lines = parseLyrics('[00:01]甲[00:02]乙\n[00:03]A<00:04>B\n[00:05]Original\n[00:05]Translation');
+  assert.deepEqual(lines[0].words, [
+    { text: '甲', start: 1, end: 2 },
+    { text: '乙', start: 2, end: 3 },
+  ]);
+  assert.equal(lines[1].words?.[1].end, 5);
+  assert.deepEqual(lines[2], { time: 5, text: 'Original', translation: 'Translation' });
+  assert.equal(parseLyrics('[00:00]<00:00>甲<00:02>乙<00:01>丙')[0].words, undefined);
+  assert.equal(parseLyrics('[00:00]<00:00>甲<00:02>乙<00:01>丙')[0].text, '甲乙丙');
+});
+
+test('plaintext YRC and QRC keep absolute word times and silent gaps', () => {
+  const yrc = parseLyrics('[1200,2000](1200,500,0)甲(2200,1000,0)乙');
+  const qrc = parseLyrics('[1200,2000]甲(1200,500)乙(2200,1000)');
+  assert.deepEqual(yrc, qrc);
+  assert.deepEqual(yrc[0].words, [
+    { text: '甲', start: 1.2, end: 1.7 },
+    { text: '乙', start: 2.2, end: 3.2 },
+  ]);
+});
+
+test('word progress and line selection are reversible, including zero-duration cues', () => {
+  const lines = parseLyrics('[00:02]<00:02>甲<00:03>乙<00:03>\n[00:04]丙');
+  const [a, b] = lines[0].words ?? [];
+  assert.deepEqual(
+    [0, 4, 3, 2.5, 2, 1].map((t) => findLyricIndex(lines, t)),
+    [-1, 1, 0, 0, 0, -1],
+  );
+  assert.deepEqual(
+    [0, 4, 3, 2.5, 2, 1].map((t) => wordProgress(a, t)),
+    [0, 1, 1, 0.5, 0, 0],
+  );
+  assert.deepEqual(
+    [2.99, 3].map((t) => wordProgress(b, t)),
+    [0, 1],
+  );
+});
+
+test('TTML clocks handle Apple Music clock values, milliseconds and invalid input', () => {
+  assert.deepEqual(['01:02:03.5', '02:03.250', '1234ms', '0.5s', '3', null, 'x', ''].map(parseClock), [
+    3723.5,
+    123.25,
+    1.234,
+    0.5,
+    3,
+    undefined,
+    undefined,
+    undefined,
+  ]);
 });
